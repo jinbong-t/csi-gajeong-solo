@@ -1,5 +1,10 @@
-function fitDossier(){ var d=$('dossier'), z=$('dz'); if(!d||!z) return; z.style.zoom=1;
-  var H=d.clientHeight-30, h=z.scrollHeight; if(h>H&&H>100) z.style.zoom=Math.max(0.62,H/h); }
+/* 화면 맞춤: el이 (w,h) 안에 다 들어가는 가장 큰 배율을 찾는다 → 어떤 기기에서도 위아래 스크롤 없음 */
+function fitZoom(el,h,w,maxZ,minZ){ if(!el) return 1; maxZ=maxZ||1; minZ=minZ||.3;
+  function ok(z){ el.style.zoom=z; var r=el.getBoundingClientRect(); return r.height<=h+.5 && (!w||r.width<=w+.5); }
+  if(ok(maxZ)) return maxZ; var lo=minZ, hi=maxZ; for(var i=0;i<9;i++){ var m=(lo+hi)/2; if(ok(m)) lo=m; else hi=m; } el.style.zoom=lo; return lo; }
+window.fitZoom=fitZoom;
+function fitDossier(){ var d=$('dossier'), z=$('dz'); if(!d||!z) return;
+  var H=d.clientHeight-28; if(H<80) return; fitZoom(z,H,0,1.45,.45); }
 window.addEventListener('resize',function(){ fitDossier(); });
 function showHints(){ var hs=HINTS[st.step]||[], n=((st.hint||[])[st.step])||0, b=$('hintBtn'), box=$('hintBox'); if(!b||!box) return;
   box.innerHTML=hs.slice(0,n).map(function(t,i){ return '<div class="hintc"><span>HINT '+(i+1)+(hs.length>1?' / '+hs.length:'')+'</span>'+t+'</div>'; }).join('');
@@ -15,7 +20,7 @@ function render(){
   if(m.uv) h+='<button class="btn uv" id="openUV">◉ UV 스캐너 가동</button><div style="height:0"></div>';
   if(m.plan) h+='<button class="btn uv" id="openPlan">◉ 주거 체험실 평면도 열기</button><div style="height:0"></div>';
   if(m.lock) h+='<div class="lockc"><div class="li">🔒</div><div><div class="lt">이 단계는 <b>두 곳</b>에서 풀어야 해요!</div><div class="ls"><i>1</i>책상 위 <b>증거 보존함 자물쇠</b>를 직접 연다 <span class="dim">→</span> <i>2</i>연 번호 3자리를 <b>아래 단말기</b>에도 입력</div></div></div>';
-  if(m.answer) h+=keypadHTML(m.answer.length);
+  if(m.answer) h+=keypadHTML(m.answer.length,m.letters);
   if(m.final) h+=COMMON_CALL+'<div style="margin-top:12px"><button class="btn" id="fin">확인했어요 · 공통 앱으로 이동 ▶</button></div>';
   if(!m.final) h+='<div class="hintw"><button class="hintb" id="hintBtn">💡 힌트 요청</button><div id="hintBox"></div></div>';
   typeHTML($('msg'),m.lines,function(){
@@ -30,11 +35,14 @@ function render(){
     if(m.final) $('fin').onclick=function(){ st.step=3; st.end=Date.now(); saveS(); log('final directive acknowledged','ok'); render(); if(EMBED) setTimeout(function(){ try{ window.parent.postMessage({ug:'close'},'*'); }catch(e){} },1500); };
   },h);
 }
-function keypadHTML(n){
+function keypadHTML(n,letters){
   var s=''; for(var i=0;i<n;i++) s+='<div class="slot" id="sl'+i+'"></div>';
-  var k=''; [1,2,3,4,5,6,7,8,9].forEach(function(d){ k+='<button class="key" data-k="'+d+'">'+d+'</button>'; });
-  k+='<button class="key del" data-k="del">DEL</button><button class="key" data-k="0">0</button><button class="key ent" data-k="ent">ENTER</button>';
-  return '<div class="kp"><div><div class="mono dim" style="font-size:11px;letter-spacing:.2em;margin-bottom:6px">ACCESS CODE</div><div class="slots" id="slots">'+s+'</div><div class="fb" id="fb"></div></div><div class="keys">'+k+'</div></div>';
+  var k='';
+  if(letters){ [['A','개인 생활'],['B','공동 생활'],['C','가사 작업'],['D','생리 위생']].forEach(function(d){ k+='<button class="key lk" data-k="'+d[0]+'"><b>'+d[0]+'</b><small>'+d[1]+'</small></button>'; });
+    k+='<button class="key del" data-k="del">DEL</button><button class="key ent" data-k="ent">ENTER</button>'; }
+  else { [1,2,3,4,5,6,7,8,9].forEach(function(d){ k+='<button class="key" data-k="'+d+'">'+d+'</button>'; });
+    k+='<button class="key del" data-k="del">DEL</button><button class="key" data-k="0">0</button><button class="key ent" data-k="ent">ENTER</button>'; }
+  return '<div class="kp"><div><div class="mono dim" style="font-size:11px;letter-spacing:.2em;margin-bottom:6px">'+(letters?'SPACE CODE':'ACCESS CODE')+'</div><div class="slots" id="slots">'+s+'</div><div class="fb" id="fb"></div></div><div class="keys'+(letters?' lt':'')+'">'+k+'</div></div>';
 }
 var entry='';
 function bindKeypad(m){
@@ -68,7 +76,7 @@ function finale(){
   var s=Math.floor(((st.end||Date.now())-st.start)/1000), w=st.wrong.reduce(function(a,b){return a+b},0), hn=(st.hint||[]).reduce(function(a,b){return a+(b||0)},0);
   if(!st.end){ st.end=Date.now(); saveS(); }
   $('mtag').textContent='CASE FILE UPLOADED'; $('mtitle').textContent='가정실 감식 완료';
-  $('msg').innerHTML='<p>모든 지시를 수행했다. 얼룩, 세탁 라벨, 음료, 발자국까지 침입자가 남긴 흔적을 모두 읽어 냈다.</p><p>감식 시간 <span class="hl">'+Math.floor(s/60)+'분 '+(s%60)+'초</span> · 오답 <span class="hl">'+w+'회</span> · 힌트 <span class="hl">'+hn+'회</span></p><p>감식관의 메모: “옷과 음식에 남은 흔적은 거짓말을 하지 않는다.”</p>';
+  $('msg').innerHTML='<p>모든 지시를 수행했다. 얼룩, 세탁 라벨, 음료, 발자국까지 침입자가 남긴 흔적을 모두 읽어 내고, 증거를 겹쳐 범인을 가려냈다.</p><p>감식 시간 <span class="hl">'+Math.floor(s/60)+'분 '+(s%60)+'초</span> · 오답 <span class="hl">'+w+'회</span> · 힌트 <span class="hl">'+hn+'회</span></p><p>감식관의 메모: “옷과 음식에 남은 흔적은 거짓말을 하지 않는다.”</p>';
   $('act').innerHTML='<div class="cbox"><div class="ch">▶ 수사 완료</div><div class="cb">선생님께 이 화면을 보여 주세요.</div></div>'; renderSide(); fitDossier(); say('가정실 감식 완료. 수고했다, 감식관.');
 }
 /* 기록 연동(선택): Firestore 등을 붙이려면 window.csiEmit 함수를 정의하세요 */
@@ -77,86 +85,115 @@ function emitUG(type,val){ if(!EMBED) return; try{ if(type==='hint') window.pare
 
 /* ---------- CH.4 주거 체험실 평면도 (방 이름 없이 가구·문·창문 기호만) ---------- */
 function planSVG(){
-  var s='', W='#1c2733', w=7;
+  var s='', W='#1c2733', w=8, F='Noto Sans KR,sans-serif', G='#4a5563';
   function wall(x1,y1,x2,y2){ s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+W+'" stroke-width="'+w+'" stroke-linecap="square"/>'; }
   function door(hx,hy,len,ang,sw){ // 여닫이문: 경첩(hx,hy)에서 문짝 + 열리는 호
     var a=ang*Math.PI/180, b=(ang+sw)*Math.PI/180, x1=hx+len*Math.cos(a), y1=hy+len*Math.sin(a), x2=hx+len*Math.cos(b), y2=hy+len*Math.sin(b);
-    s+='<line x1="'+hx+'" y1="'+hy+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#1c2733" stroke-width="3"/>'+
+    s+='<line x1="'+hx+'" y1="'+hy+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#1c2733" stroke-width="3.5"/>'+
        '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A'+len+' '+len+' 0 0 '+(sw>0?1:0)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+'" fill="none" stroke="#1c2733" stroke-width="1.6" stroke-dasharray="5 4"/>'; }
   function gapH(x1,x2,y){ s+='<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="#f6f1e4" stroke-width="'+(w+2)+'"/>'; }
   function gapV(x,y1,y2){ s+='<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="#f6f1e4" stroke-width="'+(w+2)+'"/>'; }
   function winH(x1,x2,y){ gapH(x1,x2,y); [-4,0,4].forEach(function(d){ s+='<line x1="'+x1+'" y1="'+(y+d)+'" x2="'+x2+'" y2="'+(y+d)+'" stroke="#1c2733" stroke-width="1.4"/>'; }); }
   function winV(x,y1,y2){ gapV(x,y1,y2); [-4,0,4].forEach(function(d){ s+='<line x1="'+(x+d)+'" y1="'+y1+'" x2="'+(x+d)+'" y2="'+y2+'" stroke="#1c2733" stroke-width="1.4"/>'; }); }
+  function rc(x,y,ww,hh,r,fill){ s+='<rect x="'+x+'" y="'+y+'" width="'+ww+'" height="'+hh+'" rx="'+(r||2)+'" fill="'+(fill||'#fff')+'" stroke="'+G+'" stroke-width="2"/>'; }
+  function ln(x1,y1,x2,y2,sw){ s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+G+'" stroke-width="'+(sw||1.6)+'"/>'; }
+  function ci(x,y,r,sw,fill){ s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(fill||'none')+'" stroke="'+G+'" stroke-width="'+(sw||1.8)+'"/>'; }
   s+='<rect width="1000" height="640" fill="#f6f1e4"/>';
-  for(var gx=0;gx<1000;gx+=40) s+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="640" stroke="#e6dfcc" stroke-width="1"/>';
-  for(var gy=0;gy<640;gy+=40) s+='<line x1="0" y1="'+gy+'" x2="1000" y2="'+gy+'" stroke="#e6dfcc" stroke-width="1"/>';
-  // 바깥 벽
-  wall(120,40,970,40); wall(970,40,970,340); wall(900,340,970,340); wall(900,340,900,600); wall(300,600,900,600); wall(300,220,300,600); wall(120,220,300,220); wall(120,40,120,220);
-  // 안쪽 벽
-  wall(300,40,300,220); wall(560,40,560,220); wall(300,220,700,220); wall(700,40,700,600); wall(900,40,900,340); wall(700,340,900,340);
-  wall(300,460,700,460); wall(480,460,480,600);
-  // 문 (벽을 뚫고 여닫이 기호)
-  gapV(120,100,160); door(120,100,60,90,-90);            // 뒷문(출발)
-  gapV(300,110,170); door(300,110,60,90,-90);            // 다용도실 → 주방
-  gapH(360,430,220); door(360,220,70,0,90);              // 주방 → 거실
-  gapH(600,660,220); door(660,220,60,180,-90);           // 욕실 ↔ 거실
-  gapV(700,250,310); door(700,250,60,90,90);             // 거실 → 침실
-  gapV(700,380,440); door(700,440,60,-90,-90);           // 거실 ↔ 공부방
-  gapH(340,410,460); door(340,460,70,0,90);              // 거실 ↔ 현관
-  gapH(540,600,460); door(540,460,60,0,90);              // 거실 ↔ 화장실
-  gapH(350,430,600); s+='<line x1="350" y1="600" x2="430" y2="600" stroke="#b5463d" stroke-width="6"/>';   // 현관문(잠김)
-  // 침실 → 발코니 미닫이문
-  gapV(900,150,230); s+='<line x1="896" y1="150" x2="896" y2="198" stroke="#1c2733" stroke-width="3"/><line x1="904" y1="182" x2="904" y2="230" stroke="#1c2733" stroke-width="3"/>';
-  gapV(970,240,300); s+='<path d="M970 270 h22 M984 260 l10 10 l-10 10" stroke="#2e7d4f" stroke-width="3" fill="none"/>';
-  // 창문
-  winH(160,260,40); winH(390,480,40); winH(600,670,40); winH(760,860,40); winV(900,420,520); winH(560,660,600);
-  // 가구 기호
-  function rc(x,y,ww,hh,r){ s+='<rect x="'+x+'" y="'+y+'" width="'+ww+'" height="'+hh+'" rx="'+(r||2)+'" fill="#fff" stroke="#55606e" stroke-width="2"/>'; }
-  rc(190,60,90,90); s+='<circle cx="235" cy="105" r="30" fill="none" stroke="#55606e" stroke-width="2"/><circle cx="235" cy="105" r="18" fill="none" stroke="#55606e" stroke-width="1.5"/>';  // 세탁기
-  rc(320,52,90,50); s+='<rect x="332" y="60" width="66" height="34" rx="10" fill="none" stroke="#55606e" stroke-width="1.8"/>';  // 싱크대
-  rc(420,52,100,50); s+='<circle cx="447" cy="77" r="14" fill="none" stroke="#55606e" stroke-width="2"/><circle cx="493" cy="77" r="14" fill="none" stroke="#55606e" stroke-width="2"/>';  // 가스레인지
-  rc(486,130,62,76); s+='<line x1="486" y1="154" x2="548" y2="154" stroke="#55606e" stroke-width="1.5"/>';  // 냉장고
-  rc(572,52,118,62,18); s+='<rect x="584" y="62" width="94" height="42" rx="16" fill="none" stroke="#55606e" stroke-width="1.5"/>';  // 욕조
-  rc(620,150,60,40); s+='<ellipse cx="650" cy="170" rx="20" ry="12" fill="none" stroke="#55606e" stroke-width="1.5"/>';  // 세면대
-  rc(730,60,110,150); s+='<rect x="742" y="68" width="38" height="24" rx="6" fill="none" stroke="#55606e" stroke-width="1.5"/><rect x="790" y="68" width="38" height="24" rx="6" fill="none" stroke="#55606e" stroke-width="1.5"/><line x1="730" y1="104" x2="840" y2="104" stroke="#55606e" stroke-width="1.5"/>';  // 침대
-  rc(850,220,40,110); s+='<line x1="850" y1="220" x2="890" y2="330" stroke="#55606e" stroke-width="1.2"/><line x1="890" y1="220" x2="850" y2="330" stroke="#55606e" stroke-width="1.2"/>';  // 옷장
-  rc(730,360,140,56); s+='<circle cx="800" cy="440" r="16" fill="#fff" stroke="#55606e" stroke-width="2"/>'; rc(840,470,50,110);  // 책상·의자·책장
-  s+='<path d="M380 400 h170 v40 h-24 v-20 h-122 v20 h-24 z" fill="#fff" stroke="#55606e" stroke-width="2"/>'; rc(410,232,110,14);  // 소파 · TV
-  rc(560,280,100,64); [[575,268],[625,268],[575,356],[625,356]].forEach(function(c){ s+='<rect x="'+c[0]+'" y="'+c[1]+'" width="20" height="12" rx="3" fill="#fff" stroke="#55606e" stroke-width="1.6"/>'; });  // 식탁
-  rc(310,480,30,100); [500,520,540,560].forEach(function(yy){ s+='<line x1="310" y1="'+yy+'" x2="340" y2="'+yy+'" stroke="#55606e" stroke-width="1.2"/>'; });  // 신발장
-  s+='<ellipse cx="620" cy="560" rx="16" ry="22" fill="#fff" stroke="#55606e" stroke-width="2"/><rect x="604" y="580" width="32" height="12" fill="#fff" stroke="#55606e" stroke-width="2"/>';  // 변기
-  rc(500,480,46,34); s+='<ellipse cx="523" cy="497" rx="14" ry="9" fill="none" stroke="#55606e" stroke-width="1.5"/>';  // 세면대
-  s+='<rect x="905" y="50" width="60" height="285" fill="none" stroke="#9aa3ad" stroke-width="1.5" stroke-dasharray="6 5"/>';  // 발코니 바닥
-  // 흙 발자국 (방향이 보이는 신발 모양)
-  var path=[[60,130],[160,130],[240,170],[300,140],[350,150],[395,190],[395,250],[440,300],[500,370],[600,400],[570,520],[575,430],[530,370],[540,262],[620,250],[700,280],[770,260],[860,190],[935,190],[935,260],[985,270]];
+  for(var gx=0;gx<1000;gx+=40) s+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="640" stroke="#e8e1cf" stroke-width="1"/>';
+  for(var gy=0;gy<640;gy+=40) s+='<line x1="0" y1="'+gy+'" x2="1000" y2="'+gy+'" stroke="#e8e1cf" stroke-width="1"/>';
+  s+='<rect x="904" y="44" width="62" height="292" fill="#ece6d6"/>';   // 발코니 바닥
+  for(var by=60;by<336;by+=24) s+='<line x1="904" y1="'+by+'" x2="966" y2="'+by+'" stroke="#d6cfbd" stroke-width="1"/>';
+  // ── 벽 ──
+  wall(120,40,970,40); wall(120,40,120,260); wall(120,260,300,260); wall(300,260,300,600); wall(300,600,900,600); wall(900,600,900,340); wall(900,340,970,340); wall(970,40,970,340);
+  wall(300,40,300,260); wall(560,40,560,260); wall(700,40,700,600); wall(900,40,900,340); wall(300,260,700,260); wall(700,340,900,340);
+  wall(440,470,440,600); wall(300,470,440,470);
+  // ── 문 ──
+  gapV(120,120,180); door(120,120,60,90,-90);            // 가정실 뒷문 → 다용도실
+  gapV(300,150,210); door(300,150,60,90,-90);            // 다용도실 → 주방
+  gapH(390,460,260); door(390,260,70,0,90);              // 주방 → 거실
+  gapH(600,660,260); door(660,260,60,180,90);            // 거실 ↔ 화장실
+  gapV(700,272,332); door(700,272,60,90,-90);            // 거실 → 침실
+  gapV(700,440,500); door(700,500,60,-90,90);            // 거실 ↔ 공부방
+  gapH(350,410,470); door(350,470,60,0,90);              // 거실 ↔ 현관
+  gapH(330,410,600); s+='<line x1="330" y1="600" x2="410" y2="600" stroke="#b5463d" stroke-width="7"/>';   // 현관문(잠김)
+  gapV(900,110,210); s+='<line x1="896" y1="110" x2="896" y2="168" stroke="#1c2733" stroke-width="3.5"/><line x1="904" y1="152" x2="904" y2="210" stroke="#1c2733" stroke-width="3.5"/>';   // 침실 → 발코니 미닫이문
+  gapV(970,240,300);   // 발코니 → 비상계단
+  // ── 창문 ──
+  winH(160,260,40); winH(380,480,40); winH(600,660,40); winH(740,860,40); winV(900,420,540); winH(500,640,600);
+  // ── 가구 기호 ──
+  // 다용도실: 세탁기 · 선반
+  rc(180,52,96,96); ci(228,100,32,2); ci(228,100,20,1.4); rc(250,58,18,10,2);
+  rc(140,200,140,30); ln(140,215,280,215,1.2);
+  // 주방: 싱크대(개수대 2칸 + 수도꼭지) · 가스레인지 · 냉장고 · 조리대
+  rc(312,48,236,62,2,'#fbfaf6');
+  rc(322,58,48,40,8); rc(376,58,48,40,8); ci(373,54,3,1.4,'#fff');
+  rc(448,56,90,46,3); ci(472,70,10); ci(514,70,10); ci(472,90,7); ci(514,90,7);
+  rc(486,150,64,96,3); ln(486,182,550,182); ln(540,160,540,174,2.4); ln(540,192,540,212,2.4);
+  // 화장실: 변기 · 세면대 · 샤워 부스
+  rc(578,50,36,20,3); s+='<ellipse cx="596" cy="94" rx="16" ry="22" fill="#fff" stroke="'+G+'" stroke-width="2"/>';
+  rc(632,50,60,64,2); ln(632,50,692,114,1.2); ln(692,50,632,114,1.2); ci(662,82,5,1.6,'#fff');
+  rc(566,150,30,50,4); s+='<ellipse cx="581" cy="175" rx="9" ry="15" fill="none" stroke="'+G+'" stroke-width="1.6"/>';
+  // 침실: 더블 침대(베개 2) · 협탁 2 · 붙박이 옷장
+  rc(730,70,120,160,4); rc(742,80,44,26,8); rc(794,80,44,26,8); ln(730,126,850,126); ln(730,138,850,138,1);
+  rc(708,70,20,26,2); rc(852,70,20,26,2);
+  rc(800,290,90,42,2); ln(800,311,890,311,1.2); for(var hx=814;hx<890;hx+=14) ln(hx,303,hx,319,1.2);
+  // 거실: 식탁(의자 4) · L자 소파 · 탁자 · TV
+  rc(480,360,110,62,4); [[492,342],[548,342],[492,428],[548,428]].forEach(function(c){ rc(c[0],c[1],32,14,4); });
+  s+='<path d="M490 586 h196 v-120 h-30 v90 h-166 z" fill="#fff" stroke="'+G+'" stroke-width="2"/>'; ln(520,556,520,586,1.2); ln(580,556,580,586,1.2); ln(656,500,686,500,1.2);
+  rc(530,488,90,40,6,'#fbfaf6');
+  rc(448,488,14,90,2,'#dfe3e8'); ln(455,498,455,568,1);
+  // 공부방: 책상 · 의자 · 책장
+  rc(730,540,120,48,2); ci(790,516,15,2,'#fff'); rc(860,360,32,130,2); [384,410,436,462].forEach(function(yy){ ln(860,yy,892,yy,1.2); });
+  // 현관: 신발장 · 단차
+  rc(310,480,30,110,2); [502,524,546,568].forEach(function(yy){ ln(310,yy,340,yy,1.2); });
+  s+='<line x1="344" y1="540" x2="436" y2="540" stroke="#8a919b" stroke-width="2" stroke-dasharray="7 5"/>';
+  // ── 흙 발자국: 들어간 길은 아래 줄, 화장실은 들어갔다가(왼쪽 줄) 돌아 나옴(오른쪽 줄) ──
+  var legs=[
+    [[40,150],[150,150],[230,175],[330,180],[400,200],[425,240],[430,300],[520,305],[610,300]],
+    [[610,300],[616,240],[618,190],[622,176]],             // 화장실로 들어감
+    [[642,176],[646,190],[648,240],[652,300]],             // 되돌아 나옴
+    [[652,300],[725,302],[770,270],[860,190],[930,160],[936,210],[936,270],[995,270]]
+  ];
   var foot='', k=0;
-  for(var i=0;i<path.length-1;i++){ var A=path[i],B=path[i+1], dx=B[0]-A[0], dy=B[1]-A[1], L=Math.sqrt(dx*dx+dy*dy), n=Math.max(1,Math.floor(L/30)), ang=Math.atan2(dy,dx)*180/Math.PI;
-    for(var j=0;j<n;j++){ var t=(j+.5)/n, px=A[0]+dx*t, py=A[1]+dy*t, off=(k++%2?7:-7), nx=-dy/L*off, ny=dx/L*off;
-      foot+='<g transform="translate('+(px+nx).toFixed(1)+','+(py+ny).toFixed(1)+') rotate('+(ang+90).toFixed(1)+')"><ellipse cx="0" cy="-3" rx="5.2" ry="7" fill="#7a5233" opacity=".78"/><ellipse cx="0" cy="7" rx="3.6" ry="3.6" fill="#7a5233" opacity=".78"/></g>'; } }
+  legs.forEach(function(path){ for(var i=0;i<path.length-1;i++){ var A=path[i],B=path[i+1], dx=B[0]-A[0], dy=B[1]-A[1], L=Math.sqrt(dx*dx+dy*dy), n=Math.max(1,Math.round(L/28)), ang=Math.atan2(dy,dx)*180/Math.PI;
+    for(var j=0;j<n;j++){ var t=(j+.5)/n, px=A[0]+dx*t, py=A[1]+dy*t, off=(k++%2?6:-6), nx=-dy/L*off, ny=dx/L*off;
+      foot+='<g class="fp" style="animation-delay:'+(k*0.11).toFixed(2)+'s" transform="translate('+(px+nx).toFixed(1)+','+(py+ny).toFixed(1)+') rotate('+(ang+90).toFixed(1)+')"><path d="M-4.6 -9 q4.6 -4 9.2 0 q1.4 6 -1 10 h-7.2 q-2.4 -4 -1 -10 z" fill="#12d6a4"/><ellipse cx="0" cy="7" rx="3.6" ry="3.4" fill="#12d6a4"/></g>'; } } });
+  // 화장실 안에서 돌아선 자리
+  foot+='<g class="fp" style="animation-delay:4.6s" transform="translate(632,166)"><path d="M-10 6 q10 -18 20 0" fill="none" stroke="#12d6a4" stroke-width="2" stroke-dasharray="3 3"/></g>';
   s+=foot;
-  s+='<text x="20" y="118" font-size="15" font-weight="700" fill="#2e5a3a" font-family="Noto Sans KR,sans-serif">가정실</text><text x="20" y="138" font-size="13" fill="#2e5a3a" font-family="Noto Sans KR,sans-serif">뒷문 ▶</text>';
-  s+='<text x="320" y="630" font-size="14" font-weight="700" fill="#b5463d" font-family="Noto Sans KR,sans-serif">현관문 (정전으로 잠김)</text>';
-  s+='<text x="935" y="320" font-size="13" font-weight="700" fill="#2e7d4f" text-anchor="middle" font-family="Noto Sans KR,sans-serif">비상</text><text x="935" y="336" font-size="13" font-weight="700" fill="#2e7d4f" text-anchor="middle" font-family="Noto Sans KR,sans-serif">계단</text>';
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" style="width:100%;height:auto;display:block">'+s+'</svg>';
+  s+='<text x="18" y="106" font-size="15" font-weight="700" fill="#2e5a3a" font-family="'+F+'">가정실</text><text x="18" y="126" font-size="13" fill="#2e5a3a" font-family="'+F+'">뒷문 ▶</text>';
+  s+='<text x="300" y="630" font-size="14" font-weight="700" fill="#b5463d" font-family="'+F+'">현관문 (정전으로 잠김)</text>';
+  s+='<text x="935" y="306" font-size="13" font-weight="700" fill="#2e7d4f" text-anchor="middle" font-family="'+F+'">비상</text><text x="935" y="322" font-size="13" font-weight="700" fill="#2e7d4f" text-anchor="middle" font-family="'+F+'">계단 ▶</text>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" style="width:100%;height:auto;display:block"><defs><filter id="fpg" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><style>.fp{opacity:0;filter:url(#fpg)}.rev .fp{animation:fpIn .4s ease-out forwards}@keyframes fpIn{0%{opacity:0;transform-box:fill-box}60%{opacity:1}100%{opacity:.92}}@media (prefers-reduced-motion:reduce){.rev .fp{animation:none;opacity:.92}}</style>'+s+'</svg>';
 }
 function openPlan(){
   ac(); sfx('lock'); log('floor plan opened','uv');
   var ov=document.createElement('div'); ov.id='planov';
   ov.style.cssText='position:fixed;inset:0;z-index:60;background:#06111f;display:flex;flex-direction:column';
-  ov.innerHTML='<div class="uvtop" style="position:relative;background:none"><span class="t" style="color:var(--line)">FLOOR PLAN · 주거 체험실</span><span class="mono" style="color:var(--dim);font-size:12px">EVIDENCE · FOOTPRINTS</span><span class="sp"></span><span class="chip" id="planClose">CLOSE</span></div>'+
-    '<div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:0 16px 16px;min-height:0">'+
-    '<div style="min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto"><div style="width:min(100%,calc((100vh - 90px)*1.5625));background:#f6f1e4;border:2px solid var(--line-d)">'+planSVG()+'</div></div>'+
-    '<div style="overflow:auto;font-size:14px;line-height:1.6;color:var(--txt)">'+
-      '<div class="pnl" style="margin-bottom:10px"><div class="ph"><span>공간 분류 코드</span><span>KCSI-HS</span></div>'+
-      '<div><b style="color:var(--line)">5</b> · 개인 생활 공간 <span class="dim">(잠·공부·휴식)</span></div><div><b style="color:var(--line)">7</b> · 공동 생활 공간 <span class="dim">(가족 모임·식사)</span></div>'+
-      '<div><b style="color:var(--line)">2</b> · 가사 작업 공간 <span class="dim">(조리·세탁)</span></div><div><b style="color:var(--line)">9</b> · 생리 위생 공간 <span class="dim">(씻기·용변)</span></div>'+
-      '<div class="dim" style="margin-top:4px">현관·발코니는 출입 공간이라 코드에 넣지 않는다.</div></div>'+
+  ov.innerHTML='<div class="uvtop" style="position:relative;background:none"><span class="t" style="color:var(--line)">FLOOR PLAN · 주거 체험실</span><span class="mono" style="color:var(--dim);font-size:12px">EVIDENCE · FOOTPRINTS</span><span class="sp"></span><span class="chip" id="planSpray" style="margin-right:8px;background:#12d6a4;color:#00140f;border-color:#12d6a4">🧪 족적 현출 시약 뿌리기</span><span class="chip" id="planClose">CLOSE</span></div>'+
+    '<div class="plgrid" style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:0 16px 16px;min-height:0">'+
+    '<div style="min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto"><div style="width:min(100%,calc((100vh - 90px)*1.5625));background:#f6f1e4;border:2px solid var(--line-d)">'+'<div id="planBox" style="position:relative">'+planSVG()+'<div id="mist"></div></div></div></div>'+
+    '<div class="plside" style="overflow:hidden;font-size:14px;line-height:1.6;color:var(--txt);min-height:0"><div id="planSide">'+
+      '<div class="pnl" style="margin-bottom:10px"><div class="ph"><span>공간 분류</span><span>KCSI-HS</span></div>'+
+      '<div><b style="color:var(--line)">A</b> · 개인 생활 공간 <span class="dim">(잠·공부·휴식)</span></div><div><b style="color:var(--line)">B</b> · 공동 생활 공간 <span class="dim">(가족 모임·식사)</span></div>'+
+      '<div><b style="color:var(--line)">C</b> · 가사 작업 공간 <span class="dim">(조리·세탁)</span></div><div><b style="color:var(--line)">D</b> · 생리 위생 공간 <span class="dim">(씻기·용변)</span></div>'+
+      '<div class="dim" style="margin-top:4px">현관·발코니는 출입 공간이라 넣지 않는다.</div></div>'+
       '<div class="pnl" style="margin-bottom:10px"><div class="ph"><span>평면도 기호</span><span>LEGEND</span></div>'+
-      '<div>부채꼴 + 선 · <b>여닫이문</b></div><div>엇갈린 두 선 · <b>미닫이문</b></div><div>벽 속 가는 세 줄 · <b>창문</b> (지나갈 수 없음)</div><div>갈색 신발 자국 · <b>흙 발자국</b> (앞코 방향 = 걸어간 방향)</div></div>'+
-      '<div class="pnl"><div class="ph"><span>감식 지시</span><span>ORDER</span></div>방 이름은 지워져 있다. 가구 기호로 방을 알아내고, 발자국이 지나간 방의 코드를 지나간 순서대로 이어라. 들어갔다가 되돌아 나온 방은 빼라.</div>'+
-    '</div></div>';
+      '<div>부채꼴 + 선 · <b>여닫이문</b></div><div>엇갈린 두 선 · <b>미닫이문</b></div><div>벽 속 가는 세 줄 · <b>창문</b> (지나갈 수 없음)</div><div>시약에 빛나는 신발 자국 · <b>발자국</b> (앞코 방향 = 걸어간 방향)</div></div>'+
+      '<div class="pnl"><div class="ph"><span>감식 지시</span><span>ORDER</span></div>발자국은 맨눈에 보이지 않는다. 먼저 <b>족적 현출 시약</b>을 뿌려라. 방 이름은 지워져 있으니 가구 기호로 방을 알아내고, 발자국이 지나간 방을 순서대로 A~D로 이어라. 들어갔다가 되돌아 나온 방은 빼라.</div>'+
+    '</div></div></div>';
   document.body.appendChild(ov);
+  var fitP=function(){ var sd=ov.querySelector('.plside'); if(sd) fitZoom($('planSide'),sd.clientHeight,sd.clientWidth,1,.4); }; fitP(); window.onresize=fitP;
   $('planClose').onclick=function(){ ov.remove(); };
+  $('planSpray').onclick=function(){ sprayPlan(); };
+}
+function sprayPlan(){
+  var box=$('planBox'); if(!box) return;
+  box.innerHTML=planSVG()+'<div id="mist"></div>'; log('latent footprint reagent sprayed','uv');
+  var m=$('mist'); m.className=''; void m.offsetWidth; m.className='go';
+  try{ var a=ac(); if(a){ var n=a.sampleRate*1.4, buf=a.createBuffer(1,n,a.sampleRate), d=buf.getChannelData(0); for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.min(1,i/2000)*Math.max(0,1-i/n);
+    var src=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); f.type='highpass'; f.frequency.value=2500; g.gain.value=.16; src.buffer=buf; src.connect(f); f.connect(g); g.connect(a.destination); src.start(); } }catch(e){}
+  setTimeout(function(){ var sv=box.querySelector('svg'); if(sv) sv.classList.add('rev'); $('planSpray').textContent='🧪 시약 다시 뿌리기'; },900);
 }
 /* ---------- 손수건 카드 그림 (인쇄용 카드와 AR 인식 이미지가 같은 코드로 그려짐) ---------- */
 function hankySVG(){

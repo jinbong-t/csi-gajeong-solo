@@ -262,3 +262,31 @@ button{font-family:inherit}
 .col.side .pnl{padding:10px 12px}.col.side .ph{margin-bottom:6px}
 @media (max-width:1000px){ .grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:hidden} .grid>.col.side:first-child{display:grid;grid-template-columns:1fr 1fr;gap:8px} .grid>.col.side:last-child{display:none} .grid>.col:nth-child(2){min-height:0} }
 @media (max-width:820px){ .uvstage{inset:64px 16px 46% 16px} .uvside{left:12px;right:12px;width:auto;top:auto;height:44%} .col.side{grid-template-columns:1fr} }
+/* CH.4 공간 분류 글자 키패드 · 시약 */
+.keys.lt{grid-template-columns:repeat(2,112px)}
+.key.lk{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.key.lk b{font-size:22px;color:var(--line)}
+.key.lk small{font-family:var(--kr);font-size:12px;color:var(--txt)}
+#mist{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(170,255,230,.55),rgba(170,255,230,0) 60%);background-size:60% 140%;background-repeat:no-repeat}
+#mist.go{animation:mist 1.6s ease-out forwards}
+@keyframes mist{0%{opacity:0;background-position:-40% 50%}15%{opacity:1}75%{opacity:.8;background-position:140% 50%}100%{opacity:0;background-position:140% 50%}}
+/* ===== 문제 화면을 크게 · 어떤 기기든 스크롤 없이 ===== */
+html,body{overscroll-behavior:none}
+.grid>.col.side:last-child{display:none}
+.grid{grid-template-columns:170px minmax(0,1fr)}
+@media (max-width:1240px) and (min-width:1001px){ .grid{grid-template-columns:160px minmax(0,1fr)} }
+.dossier{overflow:hidden}
+.col.side .track{font-size:12px}
+@media (max-width:1000px){
+  .grid{grid-template-columns:1fr}
+  .grid>.col.side:first-child{display:flex !important;flex-direction:row;gap:8px}
+  .grid>.col.side:first-child .pnl{padding:6px 10px}
+  .grid>.col.side:first-child .pnl:first-child{display:none}
+  .grid>.col.side:first-child .pnl:last-child{flex:1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .grid>.col.side:first-child .ph{display:none}
+  .grid>.col.side:first-child .big-time{font-size:24px;margin:0}
+}
+@media (max-height:500px){ .grid{gap:6px;padding:6px} }
+@media (orientation:portrait) and (max-width:900px){ #planov .plgrid{grid-template-columns:1fr !important;grid-template-rows:auto minmax(0,1fr)} }
+@media (max-height:500px){ #planov .uvtop{padding-top:4px;padding-bottom:4px} #planov .plgrid{grid-template-columns:minmax(0,1fr) 240px !important} }
+.col.side .ph{font-size:10px;letter-spacing:.12em}

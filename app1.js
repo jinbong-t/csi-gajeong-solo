@@ -4,15 +4,16 @@ var BOOT_LINES = [
   ['> mounting /zone-e/residue-lab ............','ok'],
   ['> loading module: fiber_uv_scanner ........','ok'],
   ['> loading module: nutrition_crossmatch ....','ok'],
-  ['> linking case file 1926-14 (봉인된 금고와 그림자 도둑) ','ok'],
+  ['> linking case file 05-14 (잔류 성분 감식) ','ok'],
   ['> power grid: EMERGENCY (23:02 blackout logged)','w'],
   ['> awaiting investigator authentication ...','']
 ];
 var BRIEFING = [
   '오늘 당신은 <span class="hl">잔류 성분 감식관</span>이 되었다. ROOM 05 가정실, 잔류 성분 분석실에 온 것을 환영한다.',
-  '어젯밤 23시경 침입자는 금고를 열다 비상벨이 울리자 급히 도망치며 <span class="hl">손수건</span>과 <span class="hl">보온 텀블러</span>를 떨어뜨렸다.',
+  '어젯밤 23시경 침입자는 가정실 <span class="hl">캐비닛</span>을 열다 비상벨이 울리자 급히 도망치며 <span class="hl">손수건</span>과 <span class="hl">보온 텀블러</span>를 떨어뜨렸다.',
+  '캐비닛에는 우리 학교 소비자 동아리가 모은 <span class="hl">음료 표시 고발 자료</span>가 보관되어 있다. 침입자는 이 자료를 노렸다.',
   '손수건에는 맨눈에 보이지 않는 얼룩이, 텀블러에는 마시다 남은 음료가 남아 있다. 텀블러는 머플러로 감싼 증거 보존함에 봉인되어 있다.',
-  '<span class="hl">MISSION 05 · 침입자가 마신 음료의 조건을 밝혀라.</span> 얼룩 → 세탁 라벨 → 음료 → 도주 경로 순서로 감식하고, 단계마다 찾은 코드를 <span class="hl">이 단말기</span>에 입력한다.',
+  '<span class="hl">MISSION 05 · 흔적을 읽어 침입자를 밝혀라.</span> 얼룩 → 세탁 라벨 → 음료 → 도주 경로 순서로 감식하고, 단계마다 찾은 코드를 <span class="hl">이 단말기</span>에 입력한다. 마지막에는 증거를 겹쳐 <span class="hl">용의자 4명 중 범인을 지목</span>한다.',
   '감식관의 메모: “옷과 음식에 남은 흔적은 거짓말을 하지 않는다. 라벨과 영양정보는 끝까지 읽어라.”'
 ];
 var MISSIONS = [
@@ -32,10 +33,10 @@ var MISSIONS = [
            '<span class="hl">두 조건을 모두 통과하는 표본</span>을 찾아라. 그 표본들에서 찾아낸 <span class="hl">4자리 숫자</span>를 <span class="hl">이 단말기</span>에 입력하라.'],
     answer:'4171', ok:'정답! 침입자가 마신 음료를 밝혀냈다. 남은 단서는 하나, 침입자가 빠져나간 길이다.' },
   { code:'CH.4', tag:'CH.4 // ESCAPE ROUTE', title:'침입자가 빠져나간 길', track:'침입자가 빠져나간 길',
-    lines:['침입자는 가정실 뒷문과 이어진 <span class="hl">주거 체험실</span>(실제 크기의 모형 집)을 지나 달아났다. 체험실 바닥에 흙 발자국이 남아 있다.',
+    lines:['침입자는 가정실 뒷문과 이어진 <span class="hl">주거 체험실</span>(실제 크기의 모형 집)을 지나 달아났다. 체험실 바닥에 침입자의 발자국이 남아 있지만 <span class="hl">맨눈에는 보이지 않는다</span>. 평면도를 열고 <span class="hl">족적 현출 시약</span>을 뿌려라.',
            '<span class="hl">평면도</span>에는 방 이름이 없다. <span class="hl">가구 기호</span>로 방을 알아내고, <span class="hl">문 기호</span>를 따라 발자국을 쫓아라.',
-           '침입자가 지나간 방을 순서대로, 그 방의 <span class="hl">공간 분류 코드</span>를 이어 입력하라. <span class="hl">들어갔다가 되돌아 나온 방</span>은 도주 경로가 아니다.'],
-    plan:true, answer:'2275', ok:'도주 경로 확인! 다용도실 → 주방 → 거실 → 침실 → 발코니 비상계단. 침입자의 흔적을 모두 읽어 냈다.' }
+           '침입자가 지나간 방을 순서대로, 그 방이 어떤 공간인지 <span class="hl">A 개인 생활 · B 공동 생활 · C 가사 작업 · D 생리 위생</span> 중에서 골라 이어 입력하라. <span class="hl">들어갔다가 되돌아 나온 방</span>은 도주 경로가 아니다.'],
+    plan:true, answer:'CCBA', letters:true, ok:'도주 경로 확인! 다용도실 → 주방 → 거실 → 침실 → 발코니 비상계단. 침입자의 흔적을 모두 읽어 냈다. 이제 용의자를 가려낼 차례다.' }
 ];
 var HINTS = [
   ['얼룩의 색과 느낌(번들거림 · 색깔 · 테두리 · 끈적함)으로 무엇이 묻었는지 먼저 정하세요. 매뉴얼의 [처리 원리]와 [금지 사항]을 함께 읽으면 쓰면 안 되는 방법을 지울 수 있어요.',
@@ -45,7 +46,7 @@ var HINTS = [
   ['두 조건을 모두 통과하는 표본은 2개예요. 통과한 카드에는 숨은 숫자(2자리)가 있으니 카드를 자세히 살펴보세요.',
    '통과한 두 카드의 로고 글자에서 색이 살짝 다른 선만 이어 보세요. 카드 번호가 작은 표본의 숫자를 앞에, 큰 표본의 숫자를 뒤에 붙이면 4자리예요. 예) ②번 카드 숫자 + ⑤번 카드 숫자'],
   ['가구 기호로 방을 먼저 정하세요. 침대·옷장은 침실, 싱크대·가스레인지는 주방, 세탁기는 다용도실, 소파·식탁은 거실이에요. 발자국은 문 기호(부채꼴)가 있는 곳으로만 다른 방에 들어가요.',
-   '발자국이 들어갔다가 그대로 되돌아 나온 방이 하나 있어요. 그 방과 현관·발코니(출입 공간)는 빼고, 지나간 방 4곳의 분류 코드를 순서대로 이으세요.']
+   '발자국이 들어갔다가 그대로 되돌아 나온 방이 하나 있어요. 그 방과 현관·발코니(출입 공간)는 빼고, 지나간 방 4곳을 순서대로 A~D로 바꿔 이으세요. 빨래·요리는 가사 작업, 가족이 모이는 곳은 공동 생활, 잠자는 곳은 개인 생활이에요.']
 ];
 var COMMON_CALL='<div class="cbox"><div class="ch">▶ 최종 코드 입력 위치</div>'+
  '<div class="cb">가정실 최종 코드(4자리)는 <b>이 단말기가 아니라 공통 수사 앱</b>에 입력합니다.</div>'+
@@ -223,7 +224,7 @@ function renderSide(){
   $('errs').textContent=st.wrong.reduce(function(a,b){return a+b},0);
 }
 function showBriefing(){
-  renderSide(); $('mtag').textContent='BRIEFING // CASE 1926-14'; $('mtitle').textContent='사건 브리핑'; $('act').innerHTML='';
+  renderSide(); $('mtag').textContent='BRIEFING // CASE 05-14'; $('mtitle').textContent='사건 브리핑'; $('act').innerHTML='';
   say(BRIEFING.map(strip).join(' '));
   var goH='<button class="btn" id="go">첫 번째 지시 수신 ▶</button>';
   typeHTML($('msg'),BRIEFING,function(){ $('act').innerHTML=goH; fitDossier(); $('go').onclick=function(){ st.briefed=true; saveS(); render(); }; },goH);

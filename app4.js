@@ -1,6 +1,6 @@
 /* ======================= 오프닝 영상 · 감식반장 엔딩 (단독 버전 추가 연출) =======================
    · 오프닝: 처음 입장할 때 한 번 자동 재생 (intro.mp4 · 37초, [건너뛰기] 가능 · 영상을 못 불러오면 예비 연출) → 끝나면 제한 시간 20분 시작
-   · 엔딩: 마지막 코드(CH.4 2275)를 맞히면 감식반장의 마무리 인사 → [감식 보고서 받기]
+   · 엔딩: 범인 지목에 성공하면 캐비닛 공개 뒤 감식반장의 마무리 인사 → [감식 보고서 받기]
    · 교사 콘솔 [진행 조작] 탭에서 둘 다 다시 볼 수 있음 */
 (function(){
 var css=''+
@@ -32,9 +32,10 @@ var css=''+
 '#outro .ow{position:absolute;inset:0;display:grid;grid-template-columns:minmax(220px,32%) 1fr;gap:3%;padding:4% 5%;align-items:center}'+
 '#outro .chief{text-align:center;animation:cRise 1.2s both}'+
 '#outro .chief svg{width:100%;max-width:300px;height:auto;filter:drop-shadow(0 0 26px rgba(255,190,90,.35))}'+
+'#outro .chief img{width:100%;max-width:300px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid rgba(255,200,120,.6);box-shadow:0 0 36px rgba(255,190,90,.35)}'+
 '#outro .cn{font-size:22px;font-weight:900;color:#ffd79a;margin-top:6px}'+
 '#outro .cr{font-family:var(--mono);font-size:12px;letter-spacing:.25em;color:#b8925c}'+
-'#outro .sp{background:rgba(30,18,6,.72);border:1px solid rgba(255,200,120,.45);padding:26px 30px;max-height:84vh;overflow:auto;box-shadow:0 0 40px rgba(255,170,60,.12)}'+
+'#outro .sp{background:rgba(30,18,6,.72);border:1px solid rgba(255,200,120,.45);padding:26px 30px;box-shadow:0 0 40px rgba(255,170,60,.12)}'+
 '#outro .sp .h{font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:#d9a441;margin-bottom:10px}'+
 '#outro .sp p{margin:0 0 12px;font-size:clamp(16px,1.75vw,20px);line-height:1.8;color:#fff3e0}'+
 '#outro .sp p b{color:#ffcf7a}'+
@@ -42,7 +43,8 @@ var css=''+
 '#outro .ob{margin-top:16px;display:none}'+
 '#outro .ob button{font-family:var(--kr);font-weight:900;font-size:17px;padding:14px 24px;border:0;background:#ffcf7a;color:#2a1700;cursor:pointer;box-shadow:0 0 22px rgba(255,200,110,.5)}'+
 '#outro .tap{position:absolute;right:18px;bottom:12px;font-family:var(--mono);font-size:11px;color:#9c7a4a;letter-spacing:.15em}'+
-'@media (max-width:820px){#outro .ow{grid-template-columns:1fr;align-content:center}#outro .chief svg{max-width:150px}}';
+'@media (max-width:820px) and (orientation:portrait){#outro .ow{grid-template-columns:1fr;align-content:center;gap:12px}#outro .chief img{max-width:min(150px,18vh)}}'+
+'@media (max-height:500px){#outro .chief img{max-width:min(300px,60vh)}}';
 var stl=document.createElement('style'); stl.textContent=css; document.head.appendChild(stl);
 
 /* ---------- 장면 그림 ---------- */
@@ -64,7 +66,7 @@ function items(){ var h='<g style="animation:cFall1 1.6s .3s cubic-bezier(.5,0,.
 var SCENES=[
   {d:6500, tag:'PM 11:00', svg:function(){ return school(true); }, cap:'밤 11시. 모두가 떠난 학교에 불빛 몇 개만 남아 있다.', fx:'tick'},
   {d:5200, tag:'PM 11:02', svg:function(){ return '<g style="animation:cOff 2.4s both">'+school(true)+'</g><g style="animation:cFlick 1.2s 2.2s both;opacity:0"><text x="800" y="470" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="64" fill="#ff3b5c" letter-spacing="10">POWER FAILURE · 23:02</text></g>'; }, cap:'23시 02분. 학교 전체의 전기가 한순간에 꺼졌다.', fx:'thud'},
-  {d:6000, tag:'ALARM', svg:function(){ return school(false)+'<rect width="1600" height="900" fill="#ff1e3c" style="animation:cRed .6s infinite"/>'+runner(); }, cap:'어둠 속에서 비상벨이 울렸다. 금고 앞에 있던 그림자가 급히 달아났다.', fx:'alarm'},
+  {d:6000, tag:'ALARM', svg:function(){ return school(false)+'<rect width="1600" height="900" fill="#ff1e3c" style="animation:cRed .6s infinite"/>'+runner(); }, cap:'어둠 속에서 비상벨이 울렸다. 캐비닛 앞에 있던 그림자가 급히 달아났다.', fx:'alarm'},
   {d:7200, tag:'EVIDENCE', svg:function(){ return '<rect width="1600" height="900" fill="#05080f"/><rect x="0" y="640" width="1600" height="260" fill="#0c111c"/>'+
       '<g style="transform-origin:1500px -40px;animation:cBeam 5s ease-in-out infinite"><path d="M1500 -40 L380 900 L1180 900 Z" fill="#fff6c8" opacity=".13"/></g>'+items(); }, cap:'도망치던 침입자는 두 가지를 떨어뜨렸다. <b style="color:#ffd772">손수건</b>, 그리고 <b style="color:#ffd772">보온 텀블러</b>.', fx:'drop'},
   {d:7600, tag:'NEXT MORNING', html:'<div class="kc"><div class="l1">다음 날 아침 · 과학수사대 출동</div><div class="l2">KCSI</div><div class="l3">ZONE E · 잔류 성분 분석실</div><div class="l4">오늘, 당신이 이 사건의 감식관이다.</div></div>', bg:'radial-gradient(ellipse at 50% 40%,#0a2a4a,#020611 70%)', cap:'', fx:'rise'}
@@ -114,30 +116,20 @@ function playIntro(done){
 window.playIntro=playIntro;
 
 /* ---------- 감식반장 엔딩 ---------- */
-function chiefSVG(){ return '<svg viewBox="0 0 300 360"><defs><radialGradient id="cg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>'+
-  '<circle cx="150" cy="150" r="140" fill="url(#cg)"/>'+
-  '<path d="M40 360 q8-120 110-130 q102 10 110 130 z" fill="#f4efe6"/>'+
-  '<path d="M150 232 l-34 128 h68 z" fill="#2d3b52"/><path d="M150 232 l-12 30 l12 98 l12-98 z" fill="#b5463d"/>'+
-  '<path d="M106 238 l44 60 l-58 62 h-14 z M194 238 l-44 60 l58 62 h14 z" fill="#e6dfd2"/>'+
-  '<rect x="190" y="282" width="46" height="30" rx="4" fill="#d9a441"/><text x="213" y="302" text-anchor="middle" font-size="13" font-weight="900" fill="#2a1700" font-family="sans-serif">KCSI</text>'+
-  '<rect x="128" y="196" width="44" height="40" fill="#e9b98f"/>'+
-  '<ellipse cx="150" cy="140" rx="62" ry="70" fill="#f1c79f"/>'+
-  '<path d="M88 132 q-4-74 62-80 q66 6 62 80 q-8-36-36-44 q-30 10-62 2 q-20 14-26 42 z" fill="#3a2b22"/>'+
-  '<path d="M96 130 q2-50 54-56 q52 6 54 56" fill="none" stroke="#8a7a70" stroke-width="3" opacity=".6"/>'+
-  '<rect x="104" y="128" width="40" height="26" rx="8" fill="none" stroke="#2a1d15" stroke-width="4"/><rect x="156" y="128" width="40" height="26" rx="8" fill="none" stroke="#2a1d15" stroke-width="4"/><path d="M144 138 h12" stroke="#2a1d15" stroke-width="4"/>'+
-  '<circle cx="124" cy="141" r="5" fill="#2a1d15"/><circle cx="176" cy="141" r="5" fill="#2a1d15"/>'+
-  '<path d="M126 178 q24 20 48 0" fill="none" stroke="#8c4a3a" stroke-width="5" stroke-linecap="round"/>'+
-  '<circle cx="112" cy="168" r="9" fill="#ee9c86" opacity=".45"/><circle cx="188" cy="168" r="9" fill="#ee9c86" opacity=".45"/></svg>'; }
+function chiefSVG(){ return '<img src="img/chief.jpg" alt="감식반장">'; }
 function outroLines(){
-  var who=(st.cls||'')+'반 '+(st.grp||'')+'모둠';
+  var who=(st.cls||'')+'반 '+(st.grp||'')+'모둠', fail=st.accused==='fail';
   return [
     who+' 감식관들, 오늘 정말 수고 많았다.',
     '손수건의 보이지 않던 얼룩 네 개. 기름은 <b>주방세제</b>로, 김칫국물은 <b>햇볕</b>으로, 땀은 <b>찬물</b>로, 껌은 <b>얼음</b>으로. 성분이 다르면 지우는 방법도 다르다는 걸 너희는 증거로 알아냈다.',
     '머플러 라벨의 작은 기호 세 개도 그냥 지나치지 않았지. <b>물세탁 금지, 염소표백 금지, 저온 다림질.</b> 라벨을 끝까지 읽는 사람만 옷을 오래 지킬 수 있다.',
     '그리고 음료. 큰 숫자에 속지 않고 <b>기준부터</b> 확인했다. 1mL당으로 바꾸자 숨어 있던 진실이 보였어.',
     '마지막 평면도에서는 방 이름 없이 <b>가구 기호</b>로 방을 알아보고, <b>문 기호</b>를 따라 동선을 읽었다. 집은 쓰임에 따라 공간이 나뉘고, 그 쓰임을 알면 집이 보인다.',
-    '오늘 너희가 한 일은 범인을 쫓는 일이 아니라, <b>흔적을 끝까지 읽는 일</b>이었다. 옷의 라벨, 음식의 영양정보, 집의 평면도. 의·식·주를 읽는 그 눈이 앞으로 너희와 너희 가족을 지켜 줄 거다.',
-    '감식 종료. 정말 잘했다, 감식관.'
+    fail?'그런데 마지막 범인 지목에서는 두 번 모두 빗나갔다. 동기는 넷 모두에게 있었지. 동기에 끌리면 증거가 안 보인다. 머플러의 <b>섬유</b>, 음료의 <b>카페인</b>, 집의 <b>동선</b>. 세 증거와 <b>모두</b> 맞는 사람만 범인이다.'
+        :'그리고 마지막, 흔적 세 개를 겹쳐 범인을 가려냈다. 머플러의 <b>섬유</b>, 음료의 <b>카페인</b>, 집의 <b>동선</b>. 동기는 넷 모두에게 있었지만, 세 증거와 모두 맞는 사람은 한 명뿐이었지.',
+    (fail?'다행히 비상벨 덕분에 소비자 동아리의 <b>음료 표시 고발 자료</b>는 무사하다.':'덕분에 소비자 동아리의 <b>음료 표시 고발 자료</b>도 무사하다.')+' 라벨을 읽는 사람이 많아질수록, 라벨로 속이는 사람은 설 자리가 없다.',
+    (fail?'흔적을 하나하나 읽는 눈은 이미 충분하다. 이제 그 흔적들을 <b>겹쳐 읽는 연습</b>만 조금 더 해 오너라.':'오늘 너희가 범인을 찾아낸 힘은 추리가 아니라 <b>흔적을 끝까지 읽는 눈</b>이었다.')+' 옷의 라벨, 음식의 영양정보, 집의 평면도. 의·식·주를 읽는 그 눈이 앞으로 너희와 너희 가족을 지켜 줄 거다.',
+    fail?'재교육 통지서를 준비해 두었다. 다음 사건에서 다시 만나자, 감식관.':'오늘부로 너희를 <b>KCSI 수석 감식관</b>으로 승진 임명한다. 정말 잘했다, 감식관.'
   ]; }
 function playOutro(done,preview){
   var ov=document.getElementById('outro'); if(!ov){ ov=document.createElement('div'); ov.id='outro'; document.body.appendChild(ov); }
@@ -148,6 +140,10 @@ function playOutro(done,preview){
     '<div class="ob" id="ob"><button id="obtn">'+(preview?'미리 보기 닫기':'감식 보고서 받기 ▶')+'</button></div></div></div><div class="tap">화면을 누르면 빨리 넘어가요</div>';
   ov.classList.add('show');
   tone(392,.9,'sine',.05); setTimeout(function(){ tone(523,.9,'sine',.045); },350); setTimeout(function(){ tone(659,1.2,'sine',.04); },700);
+  (function(){ var Lf=outroLines(), b=document.getElementById('otx'), sp=document.getElementById('osp'), por=innerWidth<=820&&innerHeight>innerWidth;
+    b.innerHTML=Lf.map(function(t){ return '<p>'+t+'</p>'; }).join(''); document.getElementById('ost').style.display='block'; document.getElementById('ob').style.display='block';
+    var ch=ov.querySelector('.chief'); if(window.fitZoom) fitZoom(sp,(por?innerHeight-ch.getBoundingClientRect().height-30:innerHeight*.88),0,1.1,.35);
+    b.innerHTML=''; document.getElementById('ost').style.display='none'; document.getElementById('ob').style.display='none'; })();
   var L=outroLines(), box=document.getElementById('otx'), li=0, ci=0, p=null, fast=false, plain=L.map(strip), t0=Date.now(), typed=0, iv;
   ov.onclick=function(){ fast=true; };
   iv=setInterval(function(){ var target=fast?1e9:Math.floor((Date.now()-t0)/45), need=target-typed;
@@ -172,13 +168,13 @@ startApp=function(){
 var _finale=finale;
 finale=function(){
   _finale();
-  if(!st.outroSeen){ st.outroSeen=true; saveS(); playOutro(function(){}); }
+  if(!st.outroSeen){ st.outroSeen=true; saveS(); playOutro(function(){ if(window.showCert) window.showCert(); }); }
 };
 var _buildTC=buildTC;
 buildTC=function(){
   _buildTC();
   var c=document.getElementById('tc-ctrl'); if(!c) return;
-  c.insertAdjacentHTML('beforeend','<h3>연출 다시 보기</h3><div class="tcbtns"><button class="tb g" id="tcIntro">오프닝 영상 보기</button><button class="tb g" id="tcOutro">감식반장 엔딩 미리 보기</button></div><p class="dim" style="font-size:13px">미리 보기는 진행 기록·제한 시간에 영향을 주지 않습니다. 오프닝은 학생이 처음 입장할 때 한 번, 엔딩은 마지막 CH.4(2275)를 맞히면 한 번 자동으로 나옵니다.</p>');
+  c.insertAdjacentHTML('beforeend','<h3>연출 다시 보기</h3><div class="tcbtns"><button class="tb g" id="tcIntro">오프닝 영상 보기</button><button class="tb g" id="tcOutro">감식반장 엔딩 미리 보기</button></div><p class="dim" style="font-size:13px">미리 보기는 진행 기록·제한 시간에 영향을 주지 않습니다. 오프닝은 학생이 처음 입장할 때 한 번, 엔딩은 CH.4(CCBA) 뒤 범인 지목에 성공하면 캐비닛 공개에 이어 한 번 자동으로 나옵니다.</p>');
   document.getElementById('tcIntro').onclick=function(){ hideTC(); playIntro(function(){ showTC(); }); };
   document.getElementById('tcOutro').onclick=function(){ hideTC(); playOutro(function(){ showTC(); },true); };
 };

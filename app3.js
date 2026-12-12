@@ -117,7 +117,7 @@ function buildTC(){
    '<li><b class="c">진행 조작</b> 탭 → <b class="y">데모 모드로 다시 열기</b> (카메라 대신 [데모 스캔] 버튼이 나옵니다)</li>'+
    '<li>반 선택 → 지문 센서를 길게 누르기 → 브리핑 → <b class="c">첫 번째 지시 수신</b></li>'+
    '<li>CH.1: [UV 스캐너 가동] → [데모 스캔] → 얼룩 ㉠~㉣ 확인 → <b class="y">3524</b> 입력 (일부러 틀린 번호도 넣어 ACCESS DENIED 확인)</li>'+
-   '<li>CH.2: <b class="y">408</b> → CH.3: <b class="y">4171</b> → CH.4 평면도: <b class="y">2275</b> 입력 → 감식반장 엔딩 → 완료 화면</li>'+
+   '<li>CH.2: <b class="y">408</b> → CH.3: <b class="y">4171</b> → CH.4 평면도: 시약 뿌리기 → <b class="y">CCBA</b> 입력 → 범인 지목 <b class="y">② 민도현</b> → 캐비닛 공개 → 감식반장 엔딩 → 완료 화면</li>'+
    '<li>중간 화면만 보고 싶으면 <b class="c">진행 조작</b> 탭의 <b class="y">미션 바로가기</b>를 쓰세요.</li></ol>'+
    '<h3>② AR(카메라) 시험 — 인쇄 전에도 가능</h3><ol>'+
    '<li>다른 기기(휴대폰·PC)에서 이 주소를 열고 콘솔의 <b class="c">인식 카드</b> 탭에서 손수건·신분증 카드를 화면에 띄웁니다. (인쇄한 카드가 있으면 그것을 사용)</li>'+
@@ -145,7 +145,7 @@ function buildTC(){
    '<h3>반·모둠 직접 지정</h3><div class="tcbtns tcsel"><select id="tcCls">'+['1','2','3','4'].map(function(c){return '<option'+(c===st.cls?' selected':'')+'>'+c+'</option>'}).join('')+'</select> 반 '+
    '<select id="tcGrp">'+['1','2','3','4','5'].map(function(c){return '<option'+(c===st.grp?' selected':'')+'>'+c+'</option>'}).join('')+'</select> 모둠 <button class="tb y" id="tcSetU">적용</button></div><div class="tcres" id="tcUres"></div>'+
    '<h3>미션 바로가기 (시험·막혔을 때)</h3><div class="tcbtns">'+
-   '<button class="tb" data-go="b">브리핑부터</button><button class="tb" data-go="0">CH.1 (UV)</button><button class="tb" data-go="1">CH.2 (408)</button><button class="tb" data-go="2">CH.3 (음료)</button><button class="tb" data-go="3">CH.4 (평면도)</button><button class="tb" data-go="4">완료 화면</button></div>'+
+   '<button class="tb" data-go="b">브리핑부터</button><button class="tb" data-go="0">CH.1 (UV)</button><button class="tb" data-go="1">CH.2 (408)</button><button class="tb" data-go="2">CH.3 (음료)</button><button class="tb" data-go="3">CH.4 (평면도)</button><button class="tb" data-go="4">범인 지목 (최종)</button></div>'+
    '<h3>모드 바꿔 다시 열기</h3><div class="tcbtns"><button class="tb y" id="tcDemo">데모 모드로 다시 열기</button><button class="tb y" id="tcAR">AR 모드로 다시 열기</button></div>'+
    '<p class="dim" style="font-size:13px">진행 기록은 그대로 두고 처음 화면(로그인)부터 다시 엽니다.</p>'+
    '<h3>초기화</h3><div class="tcbtns"><button class="tb r" id="tcReset">이 태블릿 초기화 (다음 모둠 준비)</button></div>';
@@ -180,7 +180,7 @@ function buildTC(){
    '<tr><td>CH.1<br>UV 얼룩</td><td class="ans">3524</td><td>㉠ 식용유 → 3 주방세제 / ㉡ 김칫국물 → 5 세제·햇볕 / ㉢ 땀 → 2 찬물·세제 / ㉣ 껌 → 4 얼음<br>얼룩 번호 순(㉠→㉣)으로 3 · 5 · 2 · 4<br><span class="dim">막다른 길: 제거법 1·6·7·8 (땀에 뜨거운 물을 쓰면 얼룩이 굳음)</span></td></tr>'+
    '<tr><td>CH.2<br>세탁 라벨</td><td class="ans">408</td><td>라벨 기호(물세탁 금지 · 염소표백 금지 · 다림질 80~120℃)를 해석해 관리 지시서 질문에 답함: Q1 드라이클리닝 <b>4</b> · Q2 염소계 표백제 쓰지 않음 <b>0</b> · Q3 건조는 라벨에 기호 없음 → <b>건너뜀</b> · Q4 저온 다림질 <b>8</b>. 보존함 비밀번호와 같음<br><span class="dim">함정: 찬물 손세탁(6)·희석 염소 표백(5)·Q3에 답하기·중온 다림질(6)</span></td></tr>'+
    '<tr><td>CH.3<br>음료 대조</td><td class="ans">4171</td><td>잔여액 분석 결과서 조건과 같은 표본을 찾고(기준량 환산 주의) 로고 속 숨은 숫자를 표본 번호 순서대로 이음</td></tr>'+
-   '<tr><td>CH.4<br>평면도</td><td class="ans">2275</td><td>가구 기호로 방 판별 → 발자국 경로: 다용도실(세탁기, 가사 작업 <b>2</b>) → 주방(싱크대·가스레인지, 가사 작업 <b>2</b>) → 거실(소파·식탁, 공동 생활 <b>7</b>) → 침실(침대·옷장, 개인 생활 <b>5</b>) → 발코니(미닫이문) → 비상계단<br><span class="dim">함정: 들어갔다 되돌아 나온 화장실(생리 위생 9) · 현관·발코니는 출입 공간이라 제외 · 창문(가는 세 줄)으로는 지나가지 않음</span></td></tr></table>'+
+   '<tr><td>CH.4<br>평면도</td><td class="ans">CCBA</td><td>평면도에서 족적 현출 시약을 뿌리면 발자국이 나타남 → 가구 기호로 방 판별 → 경로: 다용도실(세탁기, 가사 작업 <b>C</b>) → 주방(개수대·가스레인지, 가사 작업 <b>C</b>) → 거실(식탁·소파, 공동 생활 <b>B</b>) → 침실(침대·옷장, 개인 생활 <b>A</b>) → 발코니 → 비상계단<br><span class="dim">함정: 들어갔다 되돌아 나온 화장실(생리 위생 D) · 현관·발코니는 출입 공간이라 제외</span></td></tr></table>'+
    '<p class="dim" style="font-size:13px;margin-top:10px">학생 화면에 정답이 보이지 않도록, 확인 후 바로 콘솔을 닫으세요.</p>';
 
   /* 5. 인식 카드 */
@@ -210,6 +210,7 @@ function enterApp(){ stopAR(); $('loginHud').classList.remove('show'); $('iris')
   $('boot').style.display='none'; $('app').style.display='flex'; startApp(); }
 function tcGo(g){ if(!st.start) st.start=Date.now(); uvDone=false; revealed=false;
   if(g==='b'){ st.step=0; st.briefed=false; } else { st.step=+g; st.briefed=true; }
+  delete st.accused; delete st.excl;
   if(st.step>=MISSIONS.length) st.end=Date.now(); else delete st.end; saveS(); log('teacher: jump to '+(g==='b'?'briefing':'step '+g),'ok'); hideTC(); enterApp(); }
 tap5($('logo'),quickReset);   // KCSI 로고 5번 → 이 태블릿 빠른 초기화
 if($('tcOpenBtn')) $('tcOpenBtn').onclick=openTeacher;   // AGENT 아래 버튼 → 교사 콘솔(PIN)
