@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#030a14">
+<title>KCSI · ZONE E 잔류 성분 분석실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!--
+  KCSI 가정 분석실 · 단독 버전 (가정 수업용 방탈출 · 이 앱 하나로 끝까지 진행)
+  ─────────────────────────────────────────────────────────────
+  흐름  CH.1 보이지 않는 얼룩(AR) → 3524 → CH.2 증거 보존함(머플러 라벨) → 408 → CH.3 침입자가 마신 음료(종이 대조) → 4171 (이 앱에 입력)
+  주소  index.html            데모 모드 (카메라 없이 [데모 스캔] 버튼)
+        index.html?ar=1       AR 모드 (신분증 카드로 로그인 → 모둠 자동 인식, 손수건 카드 UV 감식)
+        index.html?reset=1    이 태블릿 진행 기록 초기화 (교사용)
+        index.html?teacher=1  교사용 콘솔 바로 열기
+  교사  왼쪽 AGENT 칸 오른쪽 아래 'ADMIN ›'(로그인 화면은 KCSI 제목 5번) → 교사용 콘솔 (비밀번호: CONFIG의 TEACHER_PIN)
+  초기화 화면 왼쪽 위 KCSI 로고 5번 연속 터치 → [초기화] 한 번 (이 태블릿 진행 기록 삭제)
+  ★ 문구·정답은 CONFIG 부분만 고치면 됩니다.
+-->
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="bg-grid"></div><div class="bg-sweep"></div><div class="bg-scan"></div>
+
+<!-- ───────── 부팅 · 인증 ───────── -->
+<div id="boot">
+  <div class="term" id="term"><div id="tlines"></div><div class="bootbar"><i id="tbar"></i></div></div>
+  <div id="auth">
+    <h1 class="glow">KCSI<small>KOREA CYBER SCIENCE INVESTIGATION</small></h1>
+    <div class="mono dim" style="letter-spacing:.2em">ZONE E · 잔류 성분 분석실 단말기</div>
+    <div class="sel"><select id="selCls"><option>1</option><option>2</option><option>3</option><option>4</option></select><span>반</span>
+      <select id="selGrp"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span>모둠</span></div>
+    <div class="finger" id="finger"><div class="fill" id="ffill"></div><div class="ring"></div>
+      <svg viewBox="0 0 64 64" fill="none" stroke="#19e3ff" stroke-width="2.2" stroke-linecap="round">
+        <path d="M20 46c-3-4-4-9-4-14 0-9 7-16 16-16s16 7 16 16"/><path d="M26 50c-3-5-4-10-4-17 0-6 4-10 10-10s10 4 10 10c0 3-1 5-1 8"/>
+        <path d="M32 54c-2-5-3-11-3-20 0-2 1-4 3-4s3 2 3 4c0 9 2 15 5 19"/><path d="M38 54c2-3 4-7 4-12"/><path d="M14 38c-1-2-1-4-1-6"/><path d="M48 40c1-3 1-5 1-8"/></svg></div>
+    <div class="mono dim" id="fhint" style="font-size:12px;letter-spacing:.15em">지문 센서를 길게 누르세요</div>
+    <button class="btn" id="badgeBtn" style="display:none">◉ 수사관 신분증 스캔</button>
+    <div class="granted" id="granted">ACCESS GRANTED</div>
+  </div>
+</div>
+
+<!-- ───────── 메인 ───────── -->
+<div id="xfer"><div class="xb"><div class="xt">✓ <span id="xfT">CLEAR</span></div><div class="xc" id="xfC">CODE VERIFIED</div><div class="xm" id="xfM"></div><div class="xbar"><div></div></div><div class="xn">NEXT DIRECTIVE INCOMING…</div></div></div>
+<div id="app">
+  <div class="topbar">
+    <div class="logo" id="logo">KCSI<small>ZONE E · RESIDUE LAB</small></div>
+    <div class="sp"></div>
+    <div class="stat"><span class="rec"></span>CASE <b>1926-14</b><br><span id="clock">--:--:--</span></div>
+    <div class="chip" id="bgmBtn">♪ BGM ON</div>
+  </div>
+  <div class="grid">
+    <div class="col side">
+      <div class="pnl"><div class="ph"><span>MISSION TRACK</span><span id="trk">0/3</span></div><div class="track" id="track"></div></div>
+      <div class="pnl"><div class="ph"><span>AGENT</span><span>ONLINE</span></div>
+        <div class="agent">UNIT <b id="unit">-</b><br><span id="tLbl">TIME LEFT</span></div><div class="big-time" id="elapsed">15:00</div>
+        <div class="agent agrow"><span>ERRORS <b id="errs">0</b></span><span class="adm" id="tcOpenBtn">ADMIN ›</span></div></div>
+    </div>
+    <div class="col">
+      <div class="pnl dossier" id="dossier">
+        <div class="stamp">CLASSIFIED</div>
+        <div id="dz"><div class="mtag" id="mtag">BRIEFING</div>
+        <div class="mtitle" id="mtitle">-</div>
+        <div class="msg" id="msg"></div>
+        <div class="act" id="act"></div></div>
+      </div>
+    </div>
+    <div class="col side">
+      <div class="pnl"><div class="ph"><span>EVIDENCE LOCKER</span><span id="lkc">0/3</span></div><div class="lockers" id="lockers"></div></div>
+      <div class="pnl" style="flex:1;display:flex;flex-direction:column"><div class="ph"><span>LIVE LOG</span><span>●</span></div><div class="log" id="log"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── UV 스캐너 ───────── -->
+<div id="uv">
+  <div class="uvtint"></div>
+  <div class="uvhud"><div class="br a"></div><div class="br b"></div><div class="br c"></div><div class="br d"></div><div class="cross"></div><div class="beam" id="beam"></div></div>
+  <div class="uvtop"><span class="t">UV FIBER SCANNER</span><span class="mono" id="uvState" style="color:#c9a7ff;font-size:12px">INITIALIZING</span><span class="sp"></span><span class="chip" id="uvClose">CLOSE</span></div>
+  <div class="uvstage" id="uvstage"></div>
+  <div class="uvside" id="uvside"></div>
+</div>
+<div id="arwrap"></div>
+<div id="loginHud">
+  <div class="uvhud"><div class="br a"></div><div class="br b"></div><div class="br c"></div><div class="br d"></div><div class="cross"></div><div class="beam" style="background:linear-gradient(90deg,transparent,#19e3ff,transparent);box-shadow:0 0 18px #19e3ff"></div></div>
+  <div class="lhtop"><span class="t">ID BADGE AUTHENTICATION</span><span class="mono" id="lhState" style="color:var(--dim);font-size:12px">STEP 1 / 2</span></div>
+  <div class="lhbox"><div class="mono dim" id="lhSub" style="font-size:12px;letter-spacing:.14em">INITIALIZING CAMERA</div><div class="big" id="lhBig">수사관 신분증을 비추세요</div>
+    <div class="scanbar"><i id="lhBar" style="background:var(--line)"></i></div><div class="lhsmall" id="lhFallback">카메라가 안 되나요? (선생님 확인 후 수동 입장)</div></div>
+</div>
+<div id="iris">
+  <div class="lhtop"><span class="t">IRIS VERIFICATION</span><span class="mono" style="color:var(--dim);font-size:12px">STEP 2 / 2</span></div>
+  <div class="iwrap"><svg viewBox="0 0 200 200" style="position:absolute;inset:12%;width:76%;height:76%"><ellipse cx="100" cy="100" rx="78" ry="44" fill="none" stroke="#19e3ff" stroke-width="3"/><circle cx="100" cy="100" r="30" fill="none" stroke="#19e3ff" stroke-width="3"/><circle cx="100" cy="100" r="12" fill="#19e3ff"/><line x1="100" y1="100" x2="128.0" y2="100.0" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="124.2" y2="114.0" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="114.0" y2="124.2" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="100.0" y2="128.0" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="86.0" y2="124.2" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="75.8" y2="114.0" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="72.0" y2="100.0" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="75.8" y2="86.0" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="86.0" y2="75.8" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="100.0" y2="72.0" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="114.0" y2="75.8" stroke="#19e3ff" stroke-opacity=".6"/><line x1="100" y1="100" x2="124.2" y2="86.0" stroke="#19e3ff" stroke-opacity=".6"/></svg><video id="ivid" playsinline muted autoplay style="display:none"></video>
+    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#19e3ff" stroke-opacity=".35" stroke-width="1"/>
+      <g class="irot"><circle cx="100" cy="100" r="90" fill="none" stroke="#19e3ff" stroke-width="3" stroke-dasharray="40 18"/></g>
+      <g class="irot2"><circle cx="100" cy="100" r="82" fill="none" stroke="#33ffa6" stroke-width="1.5" stroke-dasharray="6 10"/></g>
+      <path d="M100 4v14M100 182v14M4 100h14M182 100h14" stroke="#19e3ff" stroke-width="2"/></svg>
+    <div class="iscan"></div></div>
+  <div class="itxt" id="itxt">화면 원 안에 눈을 맞추세요<b id="ipct">0%</b></div>
+</div>
+<!-- ───────── 교사용 콘솔 (PIN) ───────── -->
+<div id="tpin">
+  <h2>TEACHER CONSOLE</h2><div class="mono dim" style="font-size:12px;letter-spacing:.2em">교사 비밀번호 4자리</div>
+  <div class="kp" style="flex-direction:column;align-items:center"><div class="slots" id="tpSlots"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+  <div class="fb" id="tpFb"></div><div class="keys" id="tpKeys"></div></div>
+  <button class="tb" id="tpCancel">취소</button>
+</div>
+<div id="tc">
+  <div class="tchead"><div class="t">KCSI 교사용 콘솔<small>TEACHER CONSOLE · ZONE E</small></div><button class="tb g" id="tcClose">✕ 콘솔 닫기</button></div>
+  <div class="tctabs" id="tcTabs">
+    <button data-t="guide" class="on">시험 방법</button><button data-t="ctrl">진행 조작</button><button data-t="dev">장비 점검</button><button data-t="ans">정답·해설</button><button data-t="cards">인식 카드</button>
+  </div>
+  <div class="tcbody">
+    <div class="tcsec on" id="tc-guide"></div>
+    <div class="tcsec" id="tc-ctrl"></div>
+    <div class="tcsec" id="tc-dev"></div>
+    <div class="tcsec" id="tc-ans"></div>
+    <div class="tcsec" id="tc-cards"></div>
+  </div>
+</div>
+<div id="tcard"><div class="cw" id="tcardW"></div><div class="cbar"><button id="tcPrev">◀ 이전 카드</button><button id="tcNext">다음 카드 ▶</button><button id="tcardX">닫기</button></div></div>
+<div class="tcflag" id="tcFlag">교사 시험 중 · 눌러서 콘솔로 돌아가기</div>
+<div id="hconf"><div class="hb"><div class="ht" id="hcT">1단계 힌트를 열까요?</div><div class="hp" id="hcP"></div><div class="hr"><button class="hn" id="hcN">취소</button><button class="hy" id="hcY">열기</button></div></div></div>
+<div id="verdict"><div class="v" id="vtext">VERIFIED</div></div>
+
+<script src="app1.js"></script>
+<script src="app2.js"></script>
+<script src="app3.js"></script>
+</body>
+</html>
