@@ -1,5 +1,5 @@
 /* ======================= 오프닝 영상 · 감식반장 엔딩 (단독 버전 추가 연출) =======================
-   · 오프닝: 처음 입장할 때 한 번 자동 재생 (약 32초, [건너뛰기] 가능) → 끝나면 제한 시간 20분 시작
+   · 오프닝: 처음 입장할 때 한 번 자동 재생 (intro.mp4 · 37초, [건너뛰기] 가능 · 영상을 못 불러오면 예비 연출) → 끝나면 제한 시간 20분 시작
    · 엔딩: 마지막 코드(CH.4 2275)를 맞히면 감식반장의 마무리 인사 → [감식 보고서 받기]
    · 교사 콘솔 [진행 조작] 탭에서 둘 다 다시 볼 수 있음 */
 (function(){
@@ -77,7 +77,7 @@ function cineFx(k){ clearInterval(fxTimer);
   if(k==='drop'){ setTimeout(function(){ tone(220,.12,'triangle',.08); },1100); setTimeout(function(){ tone(900,.08,'triangle',.07); tone(1350,.12,'sine',.05); },2600); setTimeout(function(){ tone(700,.06,'triangle',.05); },3000); }
   if(k==='rise'){ setTimeout(function(){ sfx('ok'); },900); setTimeout(function(){ tone(523,.5,'sine',.05); tone(784,.6,'sine',.04); },2700); }
 }
-function playIntro(done){
+function playIntroAnim(done){   // 영상 파일을 못 불러올 때 쓰는 예비 연출
   var ov=document.getElementById('cine'); if(!ov){ ov=document.createElement('div'); ov.id='cine'; document.body.appendChild(ov); }
   var total=SCENES.reduce(function(a,s){ return a+s.d; },0), t=0, ended=false;
   ov.innerHTML=SCENES.map(function(s,i){ return '<div class="scn" id="scn'+i+'" style="'+(s.bg?'background:'+s.bg:'')+'"></div>'; }).join('')+'<div class="tag" id="ctag"></div><div class="cap" id="ccap"></div><button class="skip" id="cskip">건너뛰기 ▶▶</button><div class="bar" id="cbar"></div>';
@@ -92,6 +92,24 @@ function playIntro(done){
     document.getElementById('ctag').textContent=s.tag; document.getElementById('ccap').innerHTML=s.cap; cineFx(s.fx);
   },t)); t+=s.d; });
   cineTimer.push(setTimeout(finish,total+300));
+}
+/* 오프닝 영상(intro.mp4) 재생 · 미리 받아 두기 */
+var PRE=document.createElement('video'); PRE.src='intro.mp4'; PRE.preload='auto'; PRE.muted=true; PRE.setAttribute('playsinline',''); PRE.style.display='none'; document.body.appendChild(PRE);
+function playIntro(done){
+  var ov=document.getElementById('cine'); if(!ov){ ov=document.createElement('div'); ov.id='cine'; document.body.appendChild(ov); }
+  ov.innerHTML='<video id="cvid" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video>'+
+    '<button class="skip" id="cskip">건너뛰기 ▶▶</button>'+
+    '<button id="cplay" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--kr);font-size:22px;font-weight:900;padding:18px 30px;border:2px solid var(--line);background:rgba(0,0,0,.6);color:var(--line);cursor:pointer">▶ 오프닝 영상 보기</button>';
+  ov.classList.add('show');
+  var v=document.getElementById('cvid'), ended=false, wasBGM=BGM.run;
+  if(wasBGM) bgmStop();
+  function finish(){ if(ended) return; ended=true; try{ v.pause(); }catch(e){} ov.classList.remove('show'); ov.innerHTML=''; if(wasBGM&&BGM.on) bgmStart(); if(done) done(); }
+  function fallback(){ if(ended) return; ended=true; ov.innerHTML=''; ov.classList.remove('show'); if(wasBGM&&BGM.on) bgmStart(); playIntroAnim(done); }
+  document.getElementById('cskip').onclick=function(e){ e.stopPropagation(); finish(); };
+  v.onended=finish; v.onerror=fallback;
+  v.src='intro.mp4';
+  var pr=v.play();
+  if(pr&&pr.catch) pr.catch(function(err){ if(err&&err.name==='NotAllowedError'){ var b=document.getElementById('cplay'); b.style.display='block'; b.onclick=function(){ b.style.display='none'; v.play().catch(fallback); }; } else fallback(); });
 }
 window.playIntro=playIntro;
 
