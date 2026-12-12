@@ -12,7 +12,7 @@ var BRIEFING = [
   '오늘 당신은 <span class="hl">잔류 성분 감식관</span>이 되었다. ROOM 05 가정실, 잔류 성분 분석실에 온 것을 환영한다.',
   '어젯밤 23시경 침입자는 금고를 열다 비상벨이 울리자 급히 도망치며 <span class="hl">손수건</span>과 <span class="hl">보온 텀블러</span>를 떨어뜨렸다.',
   '손수건에는 맨눈에 보이지 않는 얼룩이, 텀블러에는 마시다 남은 음료가 남아 있다. 텀블러는 머플러로 감싼 증거 보존함에 봉인되어 있다.',
-  '<span class="hl">MISSION 05 · 침입자가 마신 음료의 조건을 밝혀라.</span> 얼룩 → 세탁 라벨 → 음료 순서로 감식하고, 마지막 4자리 숫자는 <span class="hl">이 단말기</span>에 입력한다.',
+  '<span class="hl">MISSION 05 · 침입자가 마신 음료의 조건을 밝혀라.</span> 얼룩 → 세탁 라벨 → 음료 → 도주 경로 순서로 감식하고, 단계마다 찾은 코드를 <span class="hl">이 단말기</span>에 입력한다.',
   '감식관의 메모: “옷과 음식에 남은 흔적은 거짓말을 하지 않는다. 라벨과 영양정보는 끝까지 읽어라.”'
 ];
 var MISSIONS = [
@@ -29,8 +29,13 @@ var MISSIONS = [
     lines:['보존함 속 <span class="hl">잔여액 분석 결과서</span>와 <span class="hl">음료 표본 5개</span>를 꺼내라. 결과서에 적힌 침입자 음료의 조건은 두 가지다.',
            '<span class="hl">조건 1 · 당류 0g</span> &nbsp; <span class="hl">조건 2 · 고카페인이 아님</span> — 고카페인 = 1mL당 카페인 0.15mg 이상. 그러니까 <span class="hl">1mL당 카페인이 0.15mg보다 적어야</span> 한다.',
            '표본마다 영양정보 기준(100mL당 · 1캔당 · 1회 제공량당 · 총 내용량당)이 다르다. <span class="hl">카페인(mg) ÷ 기준량(mL)</span>으로 모두 1mL당으로 바꿔라. 예) 100mL에 카페인 20mg → 20 ÷ 100 = 0.2mg → 고카페인(탈락)',
-           '<span class="hl">두 조건을 모두 통과하는 표본</span>을 찾아라. 그 표본들에서 찾아낸 <span class="hl">4자리 숫자</span>가 <span class="hl">가정실 최종 코드</span>다. 이 코드를 <span class="hl">이 단말기</span>에 입력하라.'],
-    answer:'4171', ok:'정답! 침입자가 마신 음료를 밝혀냈다. 감식 보고서를 전송한다.' }
+           '<span class="hl">두 조건을 모두 통과하는 표본</span>을 찾아라. 그 표본들에서 찾아낸 <span class="hl">4자리 숫자</span>를 <span class="hl">이 단말기</span>에 입력하라.'],
+    answer:'4171', ok:'정답! 침입자가 마신 음료를 밝혀냈다. 남은 단서는 하나, 침입자가 빠져나간 길이다.' },
+  { code:'CH.4', tag:'CH.4 // ESCAPE ROUTE', title:'침입자가 빠져나간 길', track:'침입자가 빠져나간 길',
+    lines:['침입자는 가정실 뒷문과 이어진 <span class="hl">주거 체험실</span>(실제 크기의 모형 집)을 지나 달아났다. 체험실 바닥에 흙 발자국이 남아 있다.',
+           '<span class="hl">평면도</span>에는 방 이름이 없다. <span class="hl">가구 기호</span>로 방을 알아내고, <span class="hl">문 기호</span>를 따라 발자국을 쫓아라.',
+           '침입자가 지나간 방을 순서대로, 그 방의 <span class="hl">공간 분류 코드</span>를 이어 입력하라. <span class="hl">들어갔다가 되돌아 나온 방</span>은 도주 경로가 아니다.'],
+    plan:true, answer:'2275', ok:'도주 경로 확인! 다용도실 → 주방 → 거실 → 침실 → 발코니 비상계단. 침입자의 흔적을 모두 읽어 냈다.' }
 ];
 var HINTS = [
   ['얼룩의 색과 느낌(번들거림 · 색깔 · 테두리 · 끈적함)으로 무엇이 묻었는지 먼저 정하세요. 매뉴얼의 [처리 원리]와 [금지 사항]을 함께 읽으면 쓰면 안 되는 방법을 지울 수 있어요.',
@@ -38,13 +43,15 @@ var HINTS = [
   ['라벨 기호 3개가 각각 무엇을 하지 말라는 뜻인지, 어떻게 하라는 뜻인지 먼저 정하세요. 기호에 X 표시가 있으면 금지예요. 지시서 질문 중에는 라벨에 기호가 없는 질문도 하나 있어요.',
    '라벨 기호는 물세탁 금지, 염소표백 금지, 다림질 80~120℃(저온)예요. 말리는 방법(Q3)은 라벨에 기호가 없으니 건너뛰세요. 물에 담그지 못하면 어떻게 세탁할지 떠올려 보세요.'],
   ['두 조건을 모두 통과하는 표본은 2개예요. 통과한 카드에는 숨은 숫자(2자리)가 있으니 카드를 자세히 살펴보세요.',
-   '통과한 두 카드의 로고 글자에서 색이 살짝 다른 선만 이어 보세요. 카드 번호가 작은 표본의 숫자를 앞에, 큰 표본의 숫자를 뒤에 붙이면 4자리예요. 예) ②번 카드 숫자 + ⑤번 카드 숫자']
+   '통과한 두 카드의 로고 글자에서 색이 살짝 다른 선만 이어 보세요. 카드 번호가 작은 표본의 숫자를 앞에, 큰 표본의 숫자를 뒤에 붙이면 4자리예요. 예) ②번 카드 숫자 + ⑤번 카드 숫자'],
+  ['가구 기호로 방을 먼저 정하세요. 침대·옷장은 침실, 싱크대·가스레인지는 주방, 세탁기는 다용도실, 소파·식탁은 거실이에요. 발자국은 문 기호(부채꼴)가 있는 곳으로만 다른 방에 들어가요.',
+   '발자국이 들어갔다가 그대로 되돌아 나온 방이 하나 있어요. 그 방과 현관·발코니(출입 공간)는 빼고, 지나간 방 4곳의 분류 코드를 순서대로 이으세요.']
 ];
 var COMMON_CALL='<div class="cbox"><div class="ch">▶ 최종 코드 입력 위치</div>'+
  '<div class="cb">가정실 최종 코드(4자리)는 <b>이 단말기가 아니라 공통 수사 앱</b>에 입력합니다.</div>'+
  '<ol><li>모둠 태블릿의 <b>공통 수사 앱(THE UNDERGROUND)</b>으로 돌아간다</li><li>가정실 화면의 입력기 <b>[잔류 성분 분석기]</b>에 4자리를 입력한다</li><li>정답이면 선생님께 <b>정식 증거 #05 봉투</b>를 받는다</li></ol>'+
  '<div class="chint">💡 막히면? 공통 수사 앱 가정실 화면의 <b>[수사 본부 통신]</b> → <b>단계 3 · 침입자가 마신 음료</b>에서 힌트를 열 수 있어요. <span>(1단계 −5점 · 2단계 −10점)</span></div></div>';
-var LOCKERS = [ ['손수건','HANDKERCHIEF · UV'], ['증거 보존함','EVIDENCE SEAL · 408'], ['음료 표본 5종','SAMPLES · IN SEAL 408'] ];
+var LOCKERS = [ ['손수건','HANDKERCHIEF · UV'], ['증거 보존함','EVIDENCE SEAL · 408'], ['음료 표본 5종','SAMPLES · IN SEAL 408'], ['주거 체험실 평면도','FLOOR PLAN · ESCAPE ROUTE'] ];
 /* 얼룩 ㉠~㉣: 손수건 카드(800×600) 위 위치·크기, 감식 문구 (번호 순으로 읽음) */
 var STAINS = [
   {k:'㉠', sp:'기역', s:'oil',    x:540, y:425, w:190, c:'#9ff7ff', d:'반투명하게 번들거림. 물이 스며들지 않음. 지방 성분 검출.'},
@@ -52,8 +59,8 @@ var STAINS = [
   {k:'㉢', sp:'디귿', s:'sweat',  x:375, y:238, w:170, c:'#f7e36b', d:'누런 테두리. 염분·단백질 성분 검출.'},
   {k:'㉣', sp:'리을', s:'gum',    x:175, y:400, w:150, c:'#ff5ad8', d:'섬유 사이에 끈적하게 엉겨 붙음. 고무·당류 성분 검출.'}
 ];
-/* 제한 시간 (공통 웹앱과 같은 15분 · 로그인 순간부터 카운트다운, 끝나도 진행은 막지 않음) */
-var LIMIT_SEC=15*60;
+/* 제한 시간 (20분 · 오프닝 영상이 끝난 순간부터 카운트다운, 끝나도 진행은 막지 않음) */
+var LIMIT_SEC=20*60;
 /* 공통 수사 앱 안에서 열렸는지 (그때는 공통 앱 타이머를 쓰므로 이 앱 타이머는 숨김) */
 var EMBED=false;   // 단독 버전: 다른 페이지 안에 넣어도 자체 타이머·결과 화면 사용
 /* 교사용 콘솔 비밀번호 (AGENT 칸의 ADMIN › · 로그인 화면 제목 5번 · 주소 뒤 ?teacher=1) */
@@ -64,10 +71,11 @@ var UNIT_COLORS = ['#19e3ff','#33ffa6','#ffcc33','#ff5ad8','#b388ff'];
 
 var q=new URLSearchParams(location.search), AR=q.get('ar')==='1';
 if(q.get('reset')==='1'){ try{localStorage.removeItem('csi-state')}catch(e){} }
-var st=loadS()||{step:0,wrong:[0,0,0],start:0,cls:'1',grp:'1',done:[]};
+var st=loadS()||{step:0,wrong:[0,0,0,0],start:0,cls:'1',grp:'1',done:[]};
+while(st.wrong.length<MISSIONS.length) st.wrong.push(0);
 /* 공통 수사 앱이 넘겨준 반·모둠 (있으면 그대로 고정) */
 var FIX_CLS=(q.get('ucls')||'').replace(/[^1-4]/g,'').slice(0,1), FIX_GRP=(q.get('ugrp')||'').replace(/[^1-5]/g,'').slice(0,1);
-if(FIX_CLS&&FIX_GRP){ if(st.start&&(st.cls!==FIX_CLS||st.grp!==FIX_GRP)) st={step:0,wrong:[0,0,0],start:0,cls:FIX_CLS,grp:FIX_GRP,done:[]}; st.cls=FIX_CLS; st.grp=FIX_GRP; }
+if(FIX_CLS&&FIX_GRP){ if(st.start&&(st.cls!==FIX_CLS||st.grp!==FIX_GRP)) st={step:0,wrong:[0,0,0,0],start:0,cls:FIX_CLS,grp:FIX_GRP,done:[]}; st.cls=FIX_CLS; st.grp=FIX_GRP; }
 function loadS(){try{return JSON.parse(localStorage.getItem('csi-state'))}catch(e){return null}}
 function saveS(){try{localStorage.setItem('csi-state',JSON.stringify(st))}catch(e){}}
 function $(i){return document.getElementById(i)}
@@ -201,17 +209,17 @@ function startApp(){
 function tick(){
   $('clock').textContent=ts();
   if(EMBED){ $('elapsed').textContent='공통'; $('tLbl').textContent='TIME · 공통 앱'; $('elapsed').style.fontSize='16px'; }
-  else if(st.start&&st.step<3){ var s=Math.max(0,LIMIT_SEC-Math.floor((Date.now()-st.start)/1000)), e=$('elapsed'); e.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);
+  else if(st.start&&st.step<MISSIONS.length){ var s=Math.max(0,LIMIT_SEC-Math.floor((Date.now()-st.start)/1000)), e=$('elapsed'); e.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);
     e.className='big-time'+(s===0?' tover':s<=120?' tlow':''); $('tLbl').textContent=s===0?'TIME OVER':'TIME LEFT'; }
 }
 function renderSide(){
   var h=''; MISSIONS.forEach(function(m,i){ var c=i<st.step?'done':(i===st.step?'active':'lock');
     h+='<div class="node '+c+'"><div class="dot">'+(i<st.step?'✓':(i+1))+'</div><div class="nt">'+m.track+'<small>'+m.code+' · '+(c==='done'?'CLEARED':c==='active'?'ACTIVE':'LOCKED')+'</small></div></div>'; });
-  $('track').innerHTML=h; $('trk').textContent=Math.min(st.step,3)+'/3';
-  var ic=['<path d="M4 6h16v12H4z M4 10h16 M9 6v12" stroke="currentColor" fill="none"/>','<path d="M5 10h14v10H5z M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" fill="none"/>','<path d="M8 3h8v4l2 3v11H6V10l2-3z" stroke="currentColor" fill="none"/>'];
-  var l=''; LOCKERS.forEach(function(k,i){ var on=(i===0&&st.step>=0)||(i===1&&st.step>=1)||(i===2&&st.step>=2);
+  $('track').innerHTML=h; $('trk').textContent=Math.min(st.step,MISSIONS.length)+'/'+MISSIONS.length;
+  var ic=['<path d="M4 6h16v12H4z M4 10h16 M9 6v12" stroke="currentColor" fill="none"/>','<path d="M5 10h14v10H5z M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" fill="none"/>','<path d="M8 3h8v4l2 3v11H6V10l2-3z" stroke="currentColor" fill="none"/>','<path d="M3 11l9-7 9 7v9H3z M9 20v-6h6v6" stroke="currentColor" fill="none"/>'];
+  var l=''; LOCKERS.forEach(function(k,i){ var on=st.step>=i;
     l+='<div class="lk '+(on?'on':'off')+'"><div class="ic" style="color:'+(on?'#33ffa6':'#3d5a70')+'"><svg viewBox="0 0 24 24" stroke-width="1.6">'+ic[i]+'</svg></div><div>'+(on?k[0]:'— 잠김 —')+'<small>'+(on?k[1]:'LOCKED')+'</small></div></div>'; });
-  $('lockers').innerHTML=l; $('lkc').textContent=Math.min(st.step+1,3)+'/3';
+  $('lockers').innerHTML=l; $('lkc').textContent=Math.min(st.step+1,LOCKERS.length)+'/'+LOCKERS.length;
   $('errs').textContent=st.wrong.reduce(function(a,b){return a+b},0);
 }
 function showBriefing(){
