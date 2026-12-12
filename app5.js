@@ -171,7 +171,7 @@ window.playReveal=playReveal; window.showSuspects=showSuspects;
 /* ---------- 검거 장면 영상 (arrest.mp4) · 못 불러오면 그냥 넘어감 ---------- */
 function playArrest(done){
   var ov=document.getElementById('arrest'); if(!ov){ ov=document.createElement('div'); ov.id='arrest'; document.body.appendChild(ov); }
-  ov.innerHTML='<video playsinline preload="auto" src="arrest.mp4?v=4"></video><button class="sk" id="arSk">SKIP ▶▶</button><div class="pl" id="arPl"><button id="arGo">▶ 검거 장면 보기</button></div>';
+  ov.innerHTML='<video playsinline preload="auto" src="arrest.mp4?v=5"></video><button class="sk" id="arSk">SKIP ▶▶</button><div class="pl" id="arPl"><button id="arGo">▶ 검거 장면 보기</button></div>';
   ov.classList.add('show'); var v=ov.querySelector('video'), ended=false, wasBGM=window.BGM&&BGM.on;
   try{ if(wasBGM&&window.bgmStop) bgmStop(); }catch(e){}
   function fin(){ if(ended) return; ended=true; try{ v.pause(); }catch(e){} ov.classList.remove('show'); ov.innerHTML=''; try{ if(wasBGM&&window.bgmStart) bgmStart(); }catch(e){} if(done) done(); }

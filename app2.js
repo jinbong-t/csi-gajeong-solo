@@ -164,16 +164,17 @@ function planSVG(){
   s+='<text x="18" y="106" font-size="15" font-weight="700" fill="#2e5a3a" font-family="'+F+'">가정실</text><text x="18" y="126" font-size="13" fill="#2e5a3a" font-family="'+F+'">뒷문 ▶</text>';
   s+='<text x="300" y="630" font-size="14" font-weight="700" fill="#b5463d" font-family="'+F+'">현관문 (정전으로 잠김)</text>';
   s+='<text x="935" y="306" font-size="13" font-weight="700" fill="#2e7d4f" text-anchor="middle" font-family="'+F+'">비상</text><text x="935" y="322" font-size="13" font-weight="700" fill="#2e7d4f" text-anchor="middle" font-family="'+F+'">계단 ▶</text>';
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" style="width:100%;height:auto;display:block"><defs><filter id="fpg" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><style>.fp{opacity:0;filter:url(#fpg)}.rev .fp{animation:fpIn .4s ease-out forwards}@keyframes fpIn{0%{opacity:0;transform-box:fill-box}60%{opacity:1}100%{opacity:.92}}@media (prefers-reduced-motion:reduce){.rev .fp{animation:none;opacity:.92}}</style>'+s+'</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" style="width:100%;height:auto;display:block"><defs><filter id="fpg" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><style>.fp{opacity:0;filter:url(#fpg)}.rev .fp{animation:fpIn .4s ease-out forwards}.rev.gone .fp{animation:fpOut 2.5s ease-in forwards !important;animation-delay:0s !important}@keyframes fpOut{from{opacity:.92}to{opacity:0}}@keyframes fpIn{0%{opacity:0;transform-box:fill-box}60%{opacity:1}100%{opacity:.92}}@media (prefers-reduced-motion:reduce){.rev .fp{animation:none;opacity:.92}}</style>'+s+'</svg>';
 }
 function openPlan(){
   ac(); sfx('lock'); log('floor plan opened','uv');
   var ov=document.createElement('div'); ov.id='planov';
   ov.style.cssText='position:fixed;inset:0;z-index:60;background:#06111f;display:flex;flex-direction:column';
-  ov.innerHTML='<div class="uvtop" style="position:relative;background:none"><span class="t" style="color:var(--line)">FLOOR PLAN · 주거 체험실</span><span class="mono" style="color:var(--dim);font-size:12px">EVIDENCE · FOOTPRINTS</span><span class="sp"></span><span class="chip" id="planSpray" style="margin-right:8px;background:#12d6a4;color:#00140f;border-color:#12d6a4">🧪 족적 현출 시약 뿌리기</span><span class="chip" id="planClose">CLOSE</span></div>'+
-    '<div class="plgrid" style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:0 16px 16px;min-height:0">'+
+  ov.innerHTML='<div class="uvtop" style="position:relative;background:none"><span class="t" style="color:var(--line)">FLOOR PLAN · 주거 체험실</span><span class="mono" style="color:var(--dim);font-size:12px">EVIDENCE · FOOTPRINTS</span><span class="sp"></span><span class="chip" id="planClose">CLOSE</span></div>'+
+    '<div class="plgrid" style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:0 16px 16px;min-height:0;align-items:center">'+
     '<div style="min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto"><div style="width:min(100%,calc((100vh - 90px)*1.5625));background:#f6f1e4;border:2px solid var(--line-d)">'+'<div id="planBox" style="position:relative">'+planSVG()+'<div id="mist"></div></div></div></div>'+
     '<div class="plside" style="overflow:hidden;font-size:14px;line-height:1.6;color:var(--txt);min-height:0"><div id="planSide">'+
+      '<button class="spray" id="planSpray">'+bottleSVG()+'<span class="stx"><b>족적 현출 시약</b><i id="sprayLbl">눌러서 평면도에 뿌리기</i></span></button>'+
       '<div class="pnl" style="margin-bottom:10px"><div class="ph"><span>공간 분류</span><span>KCSI-HS</span></div>'+
       '<div><b style="color:var(--line)">A</b> · 개인 생활 공간 <span class="dim">(잠·공부·휴식)</span></div><div><b style="color:var(--line)">B</b> · 공동 생활 공간 <span class="dim">(가족 모임·식사)</span></div>'+
       '<div><b style="color:var(--line)">C</b> · 가사 작업 공간 <span class="dim">(조리·세탁)</span></div><div><b style="color:var(--line)">D</b> · 생리 위생 공간 <span class="dim">(씻기·용변)</span></div>'+
@@ -183,17 +184,38 @@ function openPlan(){
       '<div class="pnl"><div class="ph"><span>감식 지시</span><span>ORDER</span></div>발자국은 맨눈에 보이지 않는다. 먼저 <b>족적 현출 시약</b>을 뿌려라. 방 이름은 지워져 있으니 가구 기호로 방을 알아내고, 발자국이 지나간 방을 순서대로 A~D로 이어라. 들어갔다가 되돌아 나온 방은 빼라.</div>'+
     '</div></div></div>';
   document.body.appendChild(ov);
-  var fitP=function(){ var sd=ov.querySelector('.plside'); if(sd) fitZoom($('planSide'),sd.clientHeight,sd.clientWidth,1,.4); }; fitP(); window.onresize=fitP;
-  $('planClose').onclick=function(){ ov.remove(); };
+  var fitP=function(){ var sd=ov.querySelector('.plside'), ps=$('planSide'), pb=$('planBox'), gr=ov.querySelector('.plgrid'); if(!sd||!ps||!pb) return;
+    var stacked=getComputedStyle(gr).gridTemplateColumns.split(' ').length<2;
+    sd.style.height=''; ps.style.height=''; ps.style.zoom=1;
+    var H=stacked? innerHeight-sd.getBoundingClientRect().top-18 : pb.getBoundingClientRect().height, Wd=sd.clientWidth;
+    if(!stacked) sd.style.height=H+'px';
+    var z=fitZoom(ps,H,Wd,1.45,.4); ps.style.height=(H/z)+'px'; };
+  fitP(); setTimeout(fitP,60); window.onresize=fitP;
+  $('planClose').onclick=function(){ sprayT.forEach(clearTimeout); sprayT=[]; ov.remove(); };
   $('planSpray').onclick=function(){ sprayPlan(); };
 }
+function bottleSVG(){ return '<svg class="btl" viewBox="0 0 90 150">'+
+  '<path d="M30 18 h26 v16 h-26 z" fill="#d9dee5"/><path d="M56 22 h22 l4 6 h-26 z" fill="#c2c9d1"/><rect x="78" y="24" width="8" height="6" rx="2" fill="#8a949f"/>'+
+  '<path d="M40 34 l-8 10 h22 l-8 -10 z" fill="#b8c0c9"/><path d="M58 30 q8 6 6 18" fill="none" stroke="#9aa3ad" stroke-width="5" stroke-linecap="round"/>'+
+  '<rect x="20" y="44" width="46" height="98" rx="12" fill="rgba(170,255,230,.18)" stroke="#9fe9d4" stroke-width="2.5"/>'+
+  '<rect x="23" y="78" width="40" height="61" rx="10" fill="#12d6a4" opacity=".75"/><rect x="26" y="50" width="6" height="84" rx="3" fill="#fff" opacity=".35"/>'+
+  '<rect x="24" y="86" width="38" height="34" rx="3" fill="#f4efe2"/><text x="43" y="99" text-anchor="middle" font-size="8.5" font-weight="900" fill="#0b4a3a" font-family="sans-serif">KCSI</text><text x="43" y="112" text-anchor="middle" font-size="7" fill="#0b4a3a" font-family="sans-serif">REAGENT</text>'+
+  '<g class="puff"><circle cx="94" cy="26" r="6" fill="#bff7e8"/><circle cx="104" cy="22" r="9" fill="#bff7e8"/><circle cx="116" cy="28" r="11" fill="#bff7e8"/></g></svg>'; }
+var sprayT=[];
 function sprayPlan(){
-  var box=$('planBox'); if(!box) return;
+  var box=$('planBox'); if(!box) return; sprayT.forEach(clearTimeout); sprayT=[];
   box.innerHTML=planSVG()+'<div id="mist"></div>'; log('latent footprint reagent sprayed','uv');
+  var sb=$('planSpray'); if(sb){ sb.classList.remove('psh'); void sb.offsetWidth; sb.classList.add('psh','used'); }
   var m=$('mist'); m.className=''; void m.offsetWidth; m.className='go';
   try{ var a=ac(); if(a){ var n=a.sampleRate*1.4, buf=a.createBuffer(1,n,a.sampleRate), d=buf.getChannelData(0); for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.min(1,i/2000)*Math.max(0,1-i/n);
     var src=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); f.type='highpass'; f.frequency.value=2500; g.gain.value=.16; src.buffer=buf; src.connect(f); f.connect(g); g.connect(a.destination); src.start(); } }catch(e){}
-  setTimeout(function(){ var sv=box.querySelector('svg'); if(sv) sv.classList.add('rev'); $('planSpray').textContent='🧪 시약 다시 뿌리기'; },900);
+  var l0=$('sprayLbl'); if(l0) l0.textContent='발자국이 나타나는 중…';
+  sprayT.push(setTimeout(function(){ var sv=box.querySelector('svg'); if(sv) sv.classList.add('rev'); },900));
+  // 시약은 시간이 지나면 날아간다: 발자국이 다 나오고 약 12초 뒤 서서히 사라짐 → 다시 뿌리면 다시 보임
+  sprayT.push(setTimeout(function(){ var l=$('sprayLbl'); if(l) l.textContent='발자국 현출 완료 · 동선을 읽어라'; },7000));
+  sprayT.push(setTimeout(function(){ var l=$('sprayLbl'); if(l) l.textContent='시약이 곧 날아가요'; },15000));
+  sprayT.push(setTimeout(function(){ var sv=box.querySelector('svg'); if(sv) sv.classList.add('gone'); var sb=$('planSpray'); if(sb) sb.classList.remove('used'); },18500));
+  sprayT.push(setTimeout(function(){ var l=$('sprayLbl'); if(l) l.textContent='눌러서 다시 뿌리기'; },20500));
 }
 /* ---------- 손수건 카드 그림 (인쇄용 카드와 AR 인식 이미지가 같은 코드로 그려짐) ---------- */
 function hankySVG(){
