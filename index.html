@@ -124,6 +124,9 @@
 <div id="hconf"><div class="hb"><div class="ht" id="hcT">1단계 힌트를 열까요?</div><div class="hp" id="hcP"></div><div class="hr"><button class="hn" id="hcN">취소</button><button class="hy" id="hcY">열기</button></div></div></div>
 <div id="verdict"><div class="v" id="vtext">VERIFIED</div></div>
 
+<script>/* 단독 버전 전용 저장 칸: 같은 사이트(jinbong-t.github.io)의 수업용 가정실 앱 기록과 섞이지 않게 */
+(function(){ var P=Storage.prototype, M={"csi-state":"csi-solo-state"}; ["getItem","setItem","removeItem"].forEach(function(f){ var o=P[f]; P[f]=function(k){ var a=[].slice.call(arguments); if(M[k]) a[0]=M[k]; return o.apply(this,a); }; }); })();
+</script>
 <script src="app1.js"></script>
 <script src="app2.js"></script>
 <script src="app3.js"></script>
