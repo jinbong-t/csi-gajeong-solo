@@ -63,6 +63,12 @@ var css=''+
 '#reveal .sp p.on{opacity:1;transform:none}'+
 '#reveal .sp p b{color:var(--warn)}'+
 '#reveal .rb{display:none;margin-top:10px}'+
+'#reveal .burst{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,240,200,.95),rgba(255,200,120,.35) 35%,rgba(255,200,120,0) 70%)}'+
+'#reveal .cab.open .burst{animation:rvBurst 1.4s ease-out}'+
+'@keyframes rvBurst{0%{opacity:0}12%{opacity:1}100%{opacity:0}}'+
+'#reveal.shk{animation:rvShk .5s}'+
+'@keyframes rvShk{0%,100%{transform:none}20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-6px,4px)}80%{transform:translate(4px,-3px)}}'+
+'#arrest{position:fixed;inset:0;z-index:170;background:#000;display:none}#arrest.show{display:block}#arrest video{width:100%;height:100%;object-fit:contain;background:#000}#arrest .sk{position:absolute;right:20px;top:18px;z-index:2;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:14px;padding:8px 14px;cursor:pointer;font-family:var(--mono);letter-spacing:.1em}#arrest .pl{position:absolute;inset:0;display:none;align-items:center;justify-content:center}#arrest .pl button{font-family:var(--kr);font-weight:900;font-size:20px;padding:16px 26px;border:0;background:#ff3b5c;color:#fff;cursor:pointer}'+
 '#reveal .tap{position:absolute;right:18px;bottom:12px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.15em}'+
 '@media (max-width:820px) and (orientation:portrait){#reveal .rw{grid-template-columns:1fr;align-content:center;gap:3%}#reveal .cab{width:min(56%,calc(38vh*4/5.4))}}';
 var stl=document.createElement('style'); stl.textContent=css; document.head.appendChild(stl);
@@ -112,7 +118,7 @@ function showSuspects(){
     sfx('key'); sel=i; [].forEach.call(ov.querySelectorAll('.cd'),function(x){ x.classList.remove('sel'); }); cd.classList.add('sel');
     $('accuse').disabled=false; $('sfb').className='fb2'; $('sfb').textContent=SUSPECTS[i].nm+'을(를) 골랐다. 세 증거와 모두 맞는지 확인하고 지목하라.'; }; });
   $('accuse').onclick=function(){ if(sel<0) return; var s=SUSPECTS[sel];
-    if(s.ok){ st.accused='ok'; saveS(); sfx('ok'); log('intruder identified: '+s.nm,'ok'); ov.classList.remove('show'); ov.innerHTML=''; playReveal(function(){ render(); }); return; }
+    if(s.ok){ st.accused='ok'; saveS(); sfx('ok'); log('intruder identified: '+s.nm,'ok'); ov.classList.remove('show'); ov.innerHTML=''; playReveal(function(){ playArrest(function(){ render(); }); }); return; }
     st.wrong[4]=(st.wrong[4]||0)+1; st.excl.push(sel); saveS(); sfx('bad'); log('accusation rejected: '+s.nm,'bad');
     var cd=ov.querySelector('.cd[data-i="'+sel+'"]'); cd.classList.remove('sel'); cd.classList.add('out'); sel=-1; $('accuse').disabled=true;
     if(st.excl.length>=2){ st.accused='fail'; saveS(); log('intruder not identified · escape failed','bad');
@@ -130,14 +136,14 @@ function playReveal(done,preview){
   ov.innerHTML='<div class="rw"><div class="cab" id="rcab"><div class="in">'+sh+'</div>'+
     '<div class="doc" id="rdoc"><img src="img/s2.jpg" alt="민도현" style="float:right;width:28%;margin:0 0 6px 8px;border-radius:6px;border:2px solid #7a1c16"><h4>음료 표시 고발 자료</h4>소비자 동아리 조사 보고서 · 1쪽<br>대상: 자판기 음료 <b>\'썬더킥 에너지\'</b><br>문제: 50mL당 카페인 20mg으로 표시<br>→ 1캔 250mL = 100mg, <b>고카페인</b><br>납품: <b>도현유통 대표 민도현</b><div class="stamp" id="rst">범인 확정</div></div>'+
     '<div class="dr l"><div class="lv"></div><div class="nt">가정실<br><small>자료 보관 05</small></div><div class="hd"></div></div><div class="dr r"><div class="lv"></div><div class="hd"></div></div>'+
-    '<div class="lk" id="rlk">'+lockSVG()+'</div></div>'+
+    '<div class="lk" id="rlk">'+lockSVG()+'</div><div class="burst"></div></div>'+
     '<div class="sp"><div class="h">CASE CLOSED // 캐비닛 봉인 해제</div><div id="rtx">'+
     '<p>지목 완료. 범인은 <b>민도현</b>, 학교 자판기 음료 납품업체 대표다.</p>'+
     '<p>캐비닛 안, 소비자 동아리의 <b>음료 표시 고발 자료</b>는 무사했다. 첫 장에 그의 회사가 납품하는 음료가 적혀 있다.</p>'+
     '<p>1회 제공량 50mL당 카페인 20mg. 작아 보이는 숫자지만 1캔을 다 마시면 100mg, <b>고카페인</b>이다. 기준을 바꿔 적어 숫자를 작게 보이게 한 것이다.</p>'+
     '<p>자료가 학교에 제출되면 납품 계약이 끊긴다. 그래서 그는 밤에 가정실 캐비닛을 열었다.</p>'+
     '<p>그런데 텀블러 속 그의 음료는 <b>당류 0g · 카페인 0mg</b> 탄산수였다. 그는 자기가 파는 음료의 라벨을 누구보다 잘 읽고 있었다.</p>'+
-    '</div><div class="rb" id="rb"><button class="btn" id="rbtn">'+(preview?'미리 보기 닫기':'감식반장 보고 듣기 ▶')+'</button></div></div></div><div class="tap">화면을 누르면 빨리 넘어가요</div>';
+    '</div><div class="rb" id="rb"><button class="btn" id="rbtn">'+(preview?'미리 보기 닫기':'🚨 검거 작전 개시 ▶')+'</button></div></div></div><div class="tap">화면을 누르면 빨리 넘어가요</div>';
   ov.classList.add('show');
   (function(){ var sp=ov.querySelector('.sp'), ps=sp.querySelectorAll('p'), rb=document.getElementById('rb'); [].forEach.call(ps,function(p){ p.style.transition='none'; p.classList.add('on'); }); rb.style.display='block';
     var portrait=innerWidth<=820&&innerHeight>innerWidth, cab=document.getElementById('rcab');
@@ -148,7 +154,7 @@ function playReveal(done,preview){
   function lineAt(i){ return 3600+i*1500; }
   at(500,function(){ document.getElementById('rlk').classList.add('pop'); tone(1200,.05); tone(300,.12,'square',.05); });
   at(1100,function(){ document.getElementById('rlk').classList.add('drop'); tone(140,.25,'sawtooth',.04); });
-  at(1600,function(){ document.getElementById('rcab').classList.add('open'); tone(220,.9,'triangle',.03); });
+  at(1600,function(){ document.getElementById('rcab').classList.add('open'); ov.classList.remove('shk'); void ov.offsetWidth; ov.classList.add('shk'); tone(70,.6,'sawtooth',.07); tone(220,.9,'triangle',.04); try{ var a=ac(); if(a){ var n=a.sampleRate*.5,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0); for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3); var s=a.createBufferSource(),g=a.createGain(); g.gain.value=.25; s.buffer=b; s.connect(g); g.connect(a.destination); s.start(); } }catch(e){} });
   at(2700,function(){ document.getElementById('rdoc').classList.add('on'); });
   at(3300,function(){ document.getElementById('rst').classList.add('on'); tone(90,.3,'square',.06); });
   P.forEach(function(p,i){ at(lineAt(i),function(){ p.classList.add('on'); }); });
@@ -162,6 +168,17 @@ function playReveal(done,preview){
   ov.onclick=function(e){ if(e.target&&e.target.id==='rbtn') return; if(!fast){ fast=true; finishAnim(); } };
 }
 window.playReveal=playReveal; window.showSuspects=showSuspects;
+/* ---------- 검거 장면 영상 (arrest.mp4) · 못 불러오면 그냥 넘어감 ---------- */
+function playArrest(done){
+  var ov=document.getElementById('arrest'); if(!ov){ ov=document.createElement('div'); ov.id='arrest'; document.body.appendChild(ov); }
+  ov.innerHTML='<video playsinline preload="auto" src="arrest.mp4?v=4"></video><button class="sk" id="arSk">SKIP ▶▶</button><div class="pl" id="arPl"><button id="arGo">▶ 검거 장면 보기</button></div>';
+  ov.classList.add('show'); var v=ov.querySelector('video'), ended=false, wasBGM=window.BGM&&BGM.on;
+  try{ if(wasBGM&&window.bgmStop) bgmStop(); }catch(e){}
+  function fin(){ if(ended) return; ended=true; try{ v.pause(); }catch(e){} ov.classList.remove('show'); ov.innerHTML=''; try{ if(wasBGM&&window.bgmStart) bgmStart(); }catch(e){} if(done) done(); }
+  v.onended=fin; v.onerror=fin; document.getElementById('arSk').onclick=fin;
+  var p=v.play(); if(p&&p.catch) p.catch(function(err){ if(err&&err.name==='NotAllowedError'){ var pl=document.getElementById('arPl'); pl.style.display='flex'; document.getElementById('arGo').onclick=function(){ pl.style.display='none'; v.play().catch(fin); }; } else fin(); });
+}
+window.playArrest=playArrest;
 
 /* ---------- 탈출 실패 화면 ---------- */
 var css2=''+
@@ -245,7 +262,7 @@ buildTC=function(){
   var c=document.getElementById('tc-ctrl'); if(!c) return;
   var ob=document.getElementById('tcOutro'), row=ob&&ob.parentNode;
   if(row){ row.insertAdjacentHTML('beforeend','<button class="tb g" id="tcReveal">범인 공개 미리 보기</button>');
-    document.getElementById('tcReveal').onclick=function(){ hideTC(); playReveal(function(){ showTC(); },true); };
+    document.getElementById('tcReveal').onclick=function(){ hideTC(); playReveal(function(){ playArrest(function(){ showTC(); }); },true); };
     row.insertAdjacentHTML('beforeend','<button class="tb g" id="tcCertOk">승진 임명장 미리 보기</button><button class="tb g" id="tcCertNo">탈출 실패 · 통지서 미리 보기</button>');
     document.getElementById('tcCertOk').onclick=function(){ hideTC(); showCert('ok',function(){ showTC(); }); };
     document.getElementById('tcCertNo').onclick=function(){ hideTC(); playFail(function(){ showCert('fail',function(){ showTC(); }); }); }; }

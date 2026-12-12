@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#030a14">
 <title>KCSI · ZONE E 잔류 성분 분석실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030a14'/%3E%3Ccircle cx='27' cy='27' r='14' fill='none' stroke='%2319e3ff' stroke-width='6'/%3E%3Cpath d='M37 37 L52 52' stroke='%2319e3ff' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M20 30 q4-8 8-1 q3 6 7-2' fill='none' stroke='%2312d6a4' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="img/chief.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <!--
@@ -19,7 +21,7 @@
   초기화 화면 왼쪽 위 KCSI 로고 5번 연속 터치 → [초기화] 한 번 (이 태블릿 진행 기록 삭제)
   ★ 문구·정답은 CONFIG 부분만 고치면 됩니다.
 -->
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <div class="bg-grid"></div><div class="bg-sweep"></div><div class="bg-scan"></div>
@@ -124,13 +126,19 @@
 <div id="hconf"><div class="hb"><div class="ht" id="hcT">1단계 힌트를 열까요?</div><div class="hp" id="hcP"></div><div class="hr"><button class="hn" id="hcN">취소</button><button class="hy" id="hcY">열기</button></div></div></div>
 <div id="verdict"><div class="v" id="vtext">VERIFIED</div></div>
 
+<div id="sfoot">WS교수학습법연구회 합동수사본부 · 가정실 단독판</div>
+<script>/* 새 버전이 올라가면 예전 기록을 지우고, 90분 넘게 지난 기록도 새 모둠을 위해 비운다 (오프닝 영상이 안 나오거나 시간이 멈춰 보이는 문제 방지) */
+(function(){ try{ var V='solo-3', L=localStorage, raw=L.getItem('csi-solo-state');
+  if(L.getItem('csi-solo-ver')!==V){ L.removeItem('csi-solo-state'); L.setItem('csi-solo-ver',V); }
+  else if(raw){ var o=JSON.parse(raw); if(o&&o.start&&Date.now()-o.start>90*60*1000) L.removeItem('csi-solo-state'); } }catch(e){} })();
+</script>
 <script>/* 단독 버전 전용 저장 칸: 같은 사이트(jinbong-t.github.io)의 수업용 가정실 앱 기록과 섞이지 않게 */
 (function(){ var P=Storage.prototype, M={"csi-state":"csi-solo-state"}; ["getItem","setItem","removeItem"].forEach(function(f){ var o=P[f]; P[f]=function(k){ var a=[].slice.call(arguments); if(M[k]) a[0]=M[k]; return o.apply(this,a); }; }); })();
 </script>
-<script src="app1.js"></script>
-<script src="app2.js"></script>
-<script src="app3.js"></script>
-<script src="app4.js"></script>
-<script src="app5.js"></script>
+<script src="app1.js?v=3"></script>
+<script src="app2.js?v=3"></script>
+<script src="app3.js?v=3"></script>
+<script src="app4.js?v=3"></script>
+<script src="app5.js?v=4"></script>
 </body>
 </html>

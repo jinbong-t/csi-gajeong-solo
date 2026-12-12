@@ -96,7 +96,7 @@ function playIntroAnim(done){   // 영상 파일을 못 불러올 때 쓰는 예
   cineTimer.push(setTimeout(finish,total+300));
 }
 /* 오프닝 영상(intro.mp4) 재생 · 미리 받아 두기 */
-var PRE=document.createElement('video'); PRE.src='intro.mp4'; PRE.preload='auto'; PRE.muted=true; PRE.setAttribute('playsinline',''); PRE.style.display='none'; document.body.appendChild(PRE);
+var PRE=document.createElement('video'); PRE.src='intro.mp4?v=3'; PRE.preload='auto'; PRE.muted=true; PRE.setAttribute('playsinline',''); PRE.style.display='none'; document.body.appendChild(PRE);
 function playIntro(done){
   var ov=document.getElementById('cine'); if(!ov){ ov=document.createElement('div'); ov.id='cine'; document.body.appendChild(ov); }
   ov.innerHTML='<video id="cvid" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video>'+
@@ -109,7 +109,7 @@ function playIntro(done){
   function fallback(){ if(ended) return; ended=true; ov.innerHTML=''; ov.classList.remove('show'); if(wasBGM&&BGM.on) bgmStart(); playIntroAnim(done); }
   document.getElementById('cskip').onclick=function(e){ e.stopPropagation(); finish(); };
   v.onended=finish; v.onerror=fallback;
-  v.src='intro.mp4';
+  v.src='intro.mp4?v=3';
   var pr=v.play();
   if(pr&&pr.catch) pr.catch(function(err){ if(err&&err.name==='NotAllowedError'){ var b=document.getElementById('cplay'); b.style.display='block'; b.onclick=function(){ b.style.display='none'; v.play().catch(fallback); }; } else fallback(); });
 }
